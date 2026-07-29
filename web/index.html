@@ -19,6 +19,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
 .screen{position:fixed;inset:0;display:none;flex-direction:column}
 .screen.active{display:flex}
 
+/* ---------- 通用 ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
   padding:14px 28px;border:none;border-radius:999px;font-size:17px;font-weight:700;
   background:linear-gradient(180deg,#d94a35,var(--red));color:#fff;
@@ -27,6 +28,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
 .btn.ghost{background:transparent;color:var(--red);box-shadow:none;border:2px solid var(--red)}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:var(--gold-soft);color:#7a5a12}
 
+/* ---------- 游戏内跳过前奏按钮 ---------- */
 #btn-skip-intro{position:absolute;left:50%;top:calc(var(--sat) + 54px);
   transform:translateX(-50%) scale(1);
   padding:11px 22px;border:none;border-radius:999px;
@@ -36,58 +38,17 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
   display:none;z-index:30;animation:pulse 1.1s ease-in-out infinite}
 #btn-skip-intro.show{display:block}
 #btn-skip-intro:active{transform:translateX(-50%) translateY(3px);box-shadow:0 1px 0 var(--red-deep)}
+#btn-skip-blank{position:absolute;left:50%;top:calc(var(--sat) + 54px);transform:translateX(-50%) scale(1);
+  padding:11px 22px;border:none;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.5px;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,#e0533c,var(--red));box-shadow:0 4px 0 var(--red-deep),0 8px 18px rgba(192,57,43,.45);
+  display:none;z-index:30;animation:pulse 1.1s ease-in-out infinite}
+#btn-skip-blank.show{display:block}#btn-skip-blank:active{transform:translateX(-50%) translateY(3px);box-shadow:0 1px 0 var(--red-deep)}
 @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.07)}}
 #skip-toast{position:absolute;left:50%;top:calc(var(--sat) + 100px);transform:translateX(-50%);
   padding:10px 20px;border-radius:999px;font-size:15px;font-weight:800;color:#fff;
   background:rgba(43,29,22,.82);box-shadow:0 4px 14px rgba(0,0,0,.35);
   opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
 #skip-toast.show{opacity:1}
-
-/* ---------- 登录页 ---------- */
-#screen-login{background:
-  radial-gradient(circle at 80% 0%, rgba(245,197,66,.25), transparent 50%),
-  radial-gradient(circle at 20% 100%, rgba(192,57,43,.3), transparent 50%),
-  linear-gradient(180deg, #1b0f0a, #2b1d16);
-  color:#fdf6e3;align-items:center;justify-content:flex-end;padding:0 24px 0 0}
-.login-wrap{width:min(380px,90vw);padding:20px 0}
-.login-title-area{position:absolute;left:30px;top:50%;transform:translateY(-50%);text-align:left;max-width:45%}
-.login-title-area h1{font-size:56px;letter-spacing:6px;
-  background:linear-gradient(180deg,var(--gold) 0%,#c98a12 50%,#8a5a12 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:0 0 40px rgba(245,197,66,.3);font-weight:900;margin-bottom:10px}
-.login-title-area p{font-size:14px;color:var(--gold-soft);opacity:.7;letter-spacing:2px}
-.login-tabs{display:flex;margin-bottom:24px;border-bottom:1px solid rgba(245,197,66,.2)}
-.login-tabs button{flex:1;background:transparent;border:none;padding:14px 0;
-  font-size:16px;font-weight:700;color:rgba(253,246,227,.5);cursor:pointer;
-  position:relative;transition:.2s}
-.login-tabs button.active{color:var(--gold)}
-.login-tabs button.active::after{content:"";position:absolute;left:50%;bottom:-1px;
-  transform:translateX(-50%);width:40px;height:2px;background:var(--gold)}
-.login-h2{font-size:20px;color:var(--gold);font-weight:800;margin-bottom:6px}
-.login-hint{font-size:12px;opacity:.55;margin-bottom:18px}
-.login-field{margin-bottom:16px}
-.login-field label{display:block;font-size:12px;color:var(--gold-soft);opacity:.7;margin-bottom:6px;font-weight:600}
-.login-field input{width:100%;padding:14px 16px;border:1.5px solid rgba(245,197,66,.25);
-  border-radius:12px;background:rgba(0,0,0,.25);color:#fdf6e3;font-size:16px;
-  outline:none;transition:.2s}
-.login-field input:focus{border-color:var(--gold);background:rgba(0,0,0,.4)}
-.login-field input::placeholder{color:rgba(253,246,227,.3)}
-.login-btn{width:100%;padding:16px;border:none;border-radius:12px;
-  background:linear-gradient(180deg,#e0533c,var(--red));color:#fff;
-  font-size:17px;font-weight:800;letter-spacing:3px;cursor:pointer;
-  box-shadow:0 4px 0 var(--red-deep),0 8px 18px rgba(192,57,43,.4);margin-top:6px}
-.login-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--red-deep)}
-.login-btn:disabled{opacity:.5;cursor:not-allowed}
-.login-foot{text-align:center;margin-top:14px;font-size:13px;opacity:.6;color:#fdf6e3}
-.login-foot a{color:var(--gold);text-decoration:none;margin-left:6px;cursor:pointer;font-weight:700}
-.login-foot a:hover{text-decoration:underline}
-.login-err{color:#ff8060;font-size:13px;margin-top:8px;min-height:18px;text-align:center}
-@media(max-width:680px){
-  #screen-login{flex-direction:column;align-items:stretch;padding:0}
-  .login-title-area{position:relative;left:0;top:0;transform:none;text-align:center;max-width:100%;padding:60px 20px 20px}
-  .login-title-area h1{font-size:42px}
-  .login-wrap{padding:0 24px 60px;width:100%}
-}
 
 /* ---------- 选歌 ---------- */
 #screen-select{background:
@@ -97,8 +58,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
 .sel-head h1{font-size:34px;letter-spacing:4px;color:var(--red);
   text-shadow:2px 2px 0 var(--gold-soft)}
 .sel-head p{margin-top:6px;font-size:13px;opacity:.65}
-.top-bar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:10px}
-.top-bar .btn{padding:8px 16px;font-size:13px}
 .song-list{flex:1;overflow-y:auto;padding:12px 20px calc(var(--sab) + 110px);touch-action:pan-y}
 .song-card{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;
   padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(43,29,22,.08);
@@ -125,10 +84,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
 .tune-help-pop{position:fixed;z-index:100;width:min(270px,calc(100vw - 24px));padding:10px 12px;border-radius:10px;background:rgba(43,29,22,.96);box-shadow:0 5px 16px rgba(43,29,22,.28);color:#fff;font-size:12px;font-weight:500;line-height:1.55;text-align:left;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .16s,transform .16s,visibility .16s}
 .tune-help-pop.show{opacity:1;visibility:visible;transform:translateY(0)}
 .tune-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.tune-actions .btn{padding:10px 15px;font-size:13px}.tune-status{font-size:12px;opacity:.7;margin-top:8px;min-height:18px}
+@media(max-width:430px){.tune-grid{grid-template-columns:1fr}.tune-panel{margin-left:14px;margin-right:14px}}
+
+/* ---------- 首页扳手按钮 ---------- */
 .wrench-btn{position:absolute;top:calc(var(--sat) + 14px);right:14px;width:44px;height:44px;border-radius:50%;
   border:none;background:linear-gradient(180deg,#e0533c,var(--red));color:#fff;font-size:20px;z-index:20;cursor:pointer;
   box-shadow:0 3px 0 var(--red-deep),0 6px 14px rgba(192,57,43,.35);display:flex;align-items:center;justify-content:center}
 .wrench-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red-deep)}
+
+/* ---------- 调参页（独立可滚动） ---------- */
 #screen-tune{background:
   radial-gradient(circle at 85% 12%, rgba(245,197,66,.30), transparent 40%),
   radial-gradient(circle at 10% 90%, rgba(192,57,43,.10), transparent 45%), var(--paper)}
@@ -141,6 +105,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
 .tune-foot .btn{flex:1;min-width:130px}
 .tune-foot .tune-status{flex-basis:100%;font-size:12px;opacity:.7;min-height:16px;text-align:center}
 
+/* ---------- 加载 ---------- */
 #screen-loading{background:var(--paper);align-items:center;justify-content:center;gap:26px;padding:40px}
 .loader-suona{font-size:64px;animation:bounce 1s infinite ease-in-out}
 @keyframes bounce{50%{transform:translateY(-12px) rotate(-8deg)}}
@@ -156,6 +121,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
 .prog-bar{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .4s}
 #loading-msg{font-size:13px;opacity:.7;min-height:18px}
 
+/* ---------- 演奏 ---------- */
 #screen-play{background:#1b0f0a}
 #game-canvas{position:absolute;inset:0;width:100%;height:100%}
 #hud{position:absolute;top:calc(var(--sat) + 8px);left:0;right:0;display:flex;
@@ -174,6 +140,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
 #judge-pop.anim{animation:pop .5s ease-out}
 @keyframes pop{0%{opacity:0;transform:translateX(-50%) scale(.4)}25%{opacity:1;transform:translateX(-50%) scale(1.2)}60%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1)}}
 
+/* ---------- 结算 ---------- */
 #screen-result{background:
   radial-gradient(circle at 50% 0%, rgba(245,197,66,.4), transparent 55%), var(--paper);
   align-items:center;justify-content:center;gap:14px;padding:30px}
@@ -188,98 +155,16 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
 .result-cell b{display:block;font-size:20px}
 .result-cell span{font-size:11px;opacity:.6}
 .result-btns{display:flex;gap:14px;margin-top:20px}
-
-#result-rank-msg{font-size:14px;opacity:.7;margin-top:4px;min-height:20px}
-#result-mini-lb{display:none;width:min(360px,88vw);margin-top:8px;text-align:left}
-#result-mini-lb.show{display:block}
-#result-mini-lb .mini-lb-title{font-size:13px;font-weight:800;color:var(--red);margin-bottom:6px;text-align:center}
-.mini-lb-row{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;
-  margin-bottom:3px;background:#fff;font-size:13px;box-shadow:0 1px 4px rgba(43,29,22,.04)}
-.mini-lb-row.me{background:#fff8e0;border:1.5px solid var(--gold);font-weight:700}
-.mini-lb-row .mlb-rank{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
-  justify-content:center;font-size:11px;font-weight:900;flex:none}
-.mini-lb-row .mlb-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mini-lb-row .mlb-grade{font-size:11px;font-weight:800;padding:1px 6px;border-radius:4px;flex:none}
-.mini-lb-row .mlb-score{font-weight:800;color:var(--red);flex:none;font-size:13px}
-
-.lb-head{padding:calc(var(--sat) + 20px) 24px 12px;text-align:center;position:sticky;top:0;
-  background:var(--paper);z-index:10}
-.lb-head h2{font-size:26px;color:var(--red);letter-spacing:2px}
-.lb-head .btn-back{position:absolute;left:18px;top:calc(var(--sat) + 18px);
-  width:36px;height:36px;border-radius:50%;border:none;background:#f3e8d8;font-size:16px;color:var(--red)}
-.lb-tabs{display:flex;gap:0;margin:10px 24px}
-.lb-tabs button{flex:1;padding:12px;border:2px solid #eadfc8;background:#fff;
-  font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;transition:.2s}
-.lb-tabs button:first-child{border-radius:14px 0 0 14px}
-.lb-tabs button:last-child{border-radius:0 14px 14px 0}
-.lb-tabs button.active{background:var(--red);color:#fff;border-color:var(--red)}
-.lb-song-select{padding:6px 24px 12px;text-align:center}
-.lb-song-select select{width:100%;max-width:340px;padding:10px 14px;border:2px solid #eadfc8;
-  border-radius:12px;background:#fff;font-size:15px;color:var(--ink);outline:none}
-.lb-list{padding:6px 24px calc(var(--sab) + 30px)}
-.lb-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;
-  margin-bottom:6px;background:#fff;box-shadow:0 1px 6px rgba(43,29,22,.06)}
-.lb-rank{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:14px;font-weight:900;flex:none}
-.lb-rank.gold{background:linear-gradient(135deg,#f5c542,#c98a12);color:#fff}
-.lb-rank.silver{background:linear-gradient(135deg,#c0c0c0,#8a8a8a);color:#fff}
-.lb-rank.bronze{background:linear-gradient(135deg,#cd7f32,#8b5a2b);color:#fff}
-.lb-rank.normal{background:#f3e8d8;color:var(--ink)}
-.lb-info{flex:1;min-width:0}
-.lb-info b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lb-info span{font-size:11px;opacity:.5}
-.lb-score{font-size:17px;font-weight:800;color:var(--red);flex:none}
-.lb-grade{font-size:13px;font-weight:800;padding:2px 8px;border-radius:6px;flex:none;min-width:28px;text-align:center}
-.lb-grade.ss,.lb-grade.s{background:var(--gold);color:#7a5a12}
-.lb-grade.a,.lb-grade.b{background:#e8f0e8;color:#3c7a3c}
-.lb-empty{text-align:center;padding:40px;opacity:.5;font-size:14px}
-@media(max-width:430px){.tune-grid{grid-template-columns:1fr}.tune-panel{margin-left:14px;margin-right:14px}}
 </style>
 </head>
 <body>
 
-<!-- ============ 登录 ============ -->
-<div id="screen-login" class="screen active">
-  <div class="login-title-area">
-    <h1>吹响小唢呐</h1>
-    <p>任意歌曲 · 即兴吹奏</p>
-  </div>
-  <div class="login-wrap">
-    <div class="login-tabs">
-      <button class="active" data-tab="login">登录</button>
-      <button data-tab="signup">创建账号</button>
-    </div>
-    <div id="login-form">
-      <div class="login-field">
-        <label>用户名</label>
-        <input id="login-username" type="text" placeholder="请输入 2-6 个中文汉字" maxlength="6" autocomplete="off">
-      </div>
-      <div class="login-field">
-        <label>6位数字密码</label>
-        <input id="login-password" type="password" placeholder="请输入 6 位数字密码" maxlength="6" inputmode="numeric" pattern="\d{6}">
-      </div>
-      <button class="login-btn" id="btn-login">登 录</button>
-      <div class="login-err" id="login-err"></div>
-      <div class="login-foot">
-        还没有账号？<a id="link-to-signup">创建账号</a>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ============ 选歌 ============ -->
-<div id="screen-select" class="screen">
+<div id="screen-select" class="screen active">
   <button id="btn-tune-open" class="wrench-btn" title="谱面调参">🔧</button>
   <div class="sel-head">
     <h1>吹响！小唢呐</h1>
     <p>导入歌曲 · 自动生成唢呐谱面 · 滑动吹奏</p>
-  </div>
-  <div class="top-bar">
-    <span style="font-size:13px;opacity:.7" id="user-display"></span>
-    <div style="display:flex;gap:8px">
-      <button class="btn ghost" id="btn-leaderboard">🏆 排行榜</button>
-      <button class="btn ghost" id="btn-logout">↩ 退出</button>
-    </div>
   </div>
   <div id="song-list" class="song-list"></div>
   <div class="import-bar">
@@ -303,7 +188,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
         <div class="tune-field"><label class="tune-label">每10秒最多<span class="help-tip" tabindex="0" data-tip="任意 10 秒窗口最多保留的音符起点数，用于均衡密度、防止局部过挤。调大：谱面更密、更难；调小：更疏、更轻松。建议 10～25；长条拆块后最终数目可能略高。">?</span></label><input id="tune-maxPer10s" type="number" step="1"></div>
         <div class="tune-field"><label class="tune-label">合并最长(s)<span class="help-tip" tabindex="0" data-tip="合并相邻、近音唱腔片段后允许的最长总时长，用来消除 pyin 抖动与换气毛刺。调大：更易合成长条；调小：保留更多碎片与圆点。建议 1.0～1.6。">?</span></label><input id="tune-maxMergeDur" type="number" step="0.05"></div>
         <div class="tune-field"><label class="tune-label">切分音差(半音)<span class="help-tip" tabindex="0" data-tip="旋律音高相对当前乐句的中位数跳变超过此值时，切出新音符；较小的滑音或颤音留在同一条里。调大：音符更少、更长；调小：更碎、更密。建议 0.8～2.0。">?</span></label><input id="tune-pitchSplitSemitones" type="number" step="0.05"></div>
-        <div class="tune-field"><label class="tune-label">hold律动阈值<span class="help-tip" tabindex="0" data-tip="决定有一定时长但几乎平直的音是否适合画成横条。音高曲线跨度达到此半音数时，视为有可跟随的律动。调大：平直横条更少；调小：轻微起伏也可成为横条。与"平直 hold 最短"共同判断。">?</span></label><input id="tune-holdPitchSpan" type="number" step="0.05"></div>
+        <div class="tune-field"><label class="tune-label">hold律动阈值<span class="help-tip" tabindex="0" data-tip="决定有一定时长但几乎平直的音是否适合画成横条。音高曲线跨度达到此半音数时，视为有可跟随的律动。调大：平直横条更少；调小：轻微起伏也可成为横条。与“平直 hold 最短”共同判断。">?</span></label><input id="tune-holdPitchSpan" type="number" step="0.05"></div>
         <div class="tune-field"><label class="tune-label">平直hold最短(s)<span class="help-tip" tabindex="0" data-tip="当音符够长但音高曲线很平时，至少达到此时长才保留为横条，否则降为圆点。调大：平直横条减少；调小：较短平直音也会成为横条。">?</span></label><input id="tune-flatHoldMinDur" type="number" step="0.05"></div>
         <div class="tune-field"><label class="tune-label">短块间隔(s)<span class="help-tip" tabindex="0" data-tip="长唱腔拆成多个短块时的留白，同时也是相邻音符的最小间隔。调大：更有呼吸感、段落更分明；调小：更紧凑、连续感更强。建议 0.03～0.10。">?</span></label><input id="tune-blockGap" type="number" step="0.005"></div>
         <div class="tune-field"><label class="tune-label">曲线幅度比例<span class="help-tip" tabindex="0" data-tip="控制横条音高曲线保留原唱起伏的程度：1.0 最贴近真实唱腔，数值越小曲线越平、越容易滑。建议 0.7～1.0；小于 0.18 半音的毛刺会自动吸附。">?</span></label><input id="tune-contourAmpScale" type="number" step="0.05"></div>
@@ -349,6 +234,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
   </div>
   <button id="btn-quit">✕</button>
   <button id="btn-skip-intro">⏩ 跳过前奏</button>
+  <button id="btn-skip-blank">⏩ 跳过空白</button>
   <div id="skip-toast">已跳过前奏 · 直接开吹 📯</div>
   <div id="combo-box"><div id="combo-num">0</div><small>COMBO</small></div>
   <div id="judge-pop"></div>
@@ -359,11 +245,6 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
   <div id="result-rank">S</div>
   <div id="result-title"></div>
   <div id="result-score">0</div>
-  <div id="result-rank-msg"></div>
-  <div id="result-mini-lb">
-    <div class="mini-lb-title">🏆 排行榜 TOP 10</div>
-    <div id="mini-lb-list"></div>
-  </div>
   <div class="result-grid">
     <div class="result-cell"><b id="r-perfect" style="color:#c98a12">0</b><span>PERFECT</span></div>
     <div class="result-cell"><b id="r-good" style="color:#3c7a3c">0</b><span>GOOD</span></div>
@@ -376,29 +257,24 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
   </div>
 </div>
 
-<!-- ============ 排行榜 ============ -->
-<div id="screen-leaderboard" class="screen">
-  <div class="lb-head">
-    <button class="btn-back" id="lb-back">←</button>
-    <h2>🏆 排行榜</h2>
-  </div>
-  <div class="lb-tabs">
-    <button class="active" data-tab="global">全服总榜</button>
-    <button data-tab="song">单曲榜</button>
-  </div>
-  <div class="lb-song-select" id="lb-song-select" style="display:none">
-    <select id="lb-song-picker"></select>
-  </div>
-  <div class="lb-list" id="lb-list"></div>
-</div>
-
 <script>
 "use strict";
+/* ================================================================
+ *  吹响！小唢呐 — HTML5 手机音游
+ *  左侧滑动区: 手指Y=音高, 按住=吹奏, 抬起=停止
+ * ================================================================ */
+/* API 地址自动检测：
+ * 1. 通过 HTTP(S) 访问时直接用当前域名
+ * 2. 通过 file:// 打开本地文件时，尝试连接 localhost:8787
+ * 3. 均失败时弹出提示引导用户通过 HTTP 服务访问
+ */
 let _apiBase = "";
 async function detectAPI(){
+  // 已通过 HTTP 访问
   if(location.protocol==="http:"||location.protocol==="https:"){
     _apiBase = location.origin.replace(/\/$/,""); return true;
   }
+  // file:// 协议：依次尝试常见地址
   const candidates = [
     "http://localhost:8787",
     "http://127.0.0.1:8787",
@@ -413,10 +289,8 @@ async function detectAPI(){
   return false;
 }
 const $ = s => document.querySelector(s);
-const screens = { login:$("#screen-login"), select:$("#screen-select"),
-                  loading:$("#screen-loading"), play:$("#screen-play"),
-                  result:$("#screen-result"), tune:$("#screen-tune"),
-                  leaderboard:$("#screen-leaderboard") };
+const screens = { select:$("#screen-select"), loading:$("#screen-loading"),
+                  play:$("#screen-play"), result:$("#screen-result"), tune:$("#screen-tune") };
 const helpPop = document.createElement("div");
 helpPop.id = "tune-help-pop";
 helpPop.className = "tune-help-pop";
@@ -460,141 +334,17 @@ function showScreen(name){
   screens[name].classList.add("active");
 }
 
-/* ================================================================
- *  登录系统
- * ================================================================ */
-let USER = { id: null, username: null, nickname: null };
-
-function initUser(){
-  const saved = localStorage.getItem("suona_user");
-  if(!saved) return false;
-  try{
-    const u = JSON.parse(saved);
-    if(u.id && u.username){
-      USER = u;
-      verifySession();
-      return true;
-    }
-  }catch(e){}
-  return false;
-}
-
-async function verifySession(){
-  if(!_apiBase || !USER.id) return;
-  try{
-    const res = await fetch(_apiBase+"/api/verify/"+USER.id);
-    if(res.ok){
-      onLoginSuccess();
-    } else {
-      logout();
-    }
-  }catch(e){}
-}
-
-function onLoginSuccess(){
-  $("#user-display").textContent = "👤 " + USER.username;
-  showScreen("select");
-  refreshSongs();
-  loadTuning();
-}
-
-let loginMode = "login";
-function setLoginMode(m){
-  loginMode = m;
-  document.querySelectorAll(".login-tabs button").forEach(b=>b.classList.toggle("active", b.dataset.tab===m));
-  $("#btn-login").textContent = m==="login" ? "登 录" : "创 建";
-  $("#login-err").textContent = "";
-}
-
-async function doLogin(){
-  const u = $("#login-username").value.trim();
-  const p = $("#login-password").value.trim();
-  $("#login-err").textContent = "";
-  if(!u || !p){ $("#login-err").textContent = "请输入用户名和密码"; return; }
-  $("#btn-login").disabled = true;
-  $("#btn-login").textContent = "登录中…";
-  try{
-    const res = await fetch(_apiBase+"/api/login",{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({username: u, password: p})
-    });
-    if(!res.ok){
-      const e = await res.json();
-      $("#login-err").textContent = e.error || "登录失败";
-      return;
-    }
-    const data = await res.json();
-    USER = { id: data.user_id, username: data.username, nickname: data.nickname };
-    localStorage.setItem("suona_user", JSON.stringify(USER));
-    onLoginSuccess();
-  }catch(e){
-    $("#login-err").textContent = "网络错误: " + e.message;
-  }finally{
-    $("#btn-login").disabled = false;
-    $("#btn-login").textContent = loginMode==="login" ? "登 录" : "创 建";
-  }
-}
-
-async function doSignup(){
-  const u = $("#login-username").value.trim();
-  const p = $("#login-password").value.trim();
-  $("#login-err").textContent = "";
-  if(!u || !p){ $("#login-err").textContent = "请输入用户名和密码"; return; }
-  $("#btn-login").disabled = true;
-  $("#btn-login").textContent = "创建中…";
-  try{
-    const res = await fetch(_apiBase+"/api/signup",{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({username: u, password: p})
-    });
-    if(!res.ok){
-      const e = await res.json();
-      $("#login-err").textContent = e.error || "注册失败";
-      return;
-    }
-    const data = await res.json();
-    USER = { id: data.user_id, username: data.username, nickname: data.nickname };
-    localStorage.setItem("suona_user", JSON.stringify(USER));
-    onLoginSuccess();
-  }catch(e){
-    $("#login-err").textContent = "网络错误: " + e.message;
-  }finally{
-    $("#btn-login").disabled = false;
-    $("#btn-login").textContent = loginMode==="login" ? "登 录" : "创 建";
-  }
-}
-
-function logout(){
-  localStorage.removeItem("suona_user");
-  USER = { id: null, username: null, nickname: null };
-  $("#login-username").value = "";
-  $("#login-password").value = "";
-  showScreen("login");
-}
-
-$("#btn-login").addEventListener("click", ()=>{
-  if(loginMode==="login") doLogin(); else doSignup();
-});
-$("#login-password").addEventListener("keydown", e=>{
-  if(e.key==="Enter"){ if(loginMode==="login") doLogin(); else doSignup(); }
-});
-$("#link-to-signup").addEventListener("click", ()=>setLoginMode("signup"));
-document.querySelectorAll(".login-tabs button").forEach(btn=>{
-  btn.addEventListener("click", ()=>setLoginMode(btn.dataset.tab));
-});
-$("#btn-logout").addEventListener("click", logout);
-
 /* ---------------- 选歌 ---------------- */
 async function refreshSongs(){
   const list = $("#song-list");
   if(!_apiBase){
-    list.innerHTML = '<div class="empty-hint">⚠️ 请通过 HTTP 服务访问本游戏</div>';
+    list.innerHTML = `<div class="empty-hint">⚠️ 请通过 HTTP 服务访问本游戏<br><br>请在终端执行：<br><code style="background:#eee;padding:2px 6px;border-radius:4px">cd suona-game && ./start.sh</code><br><br>然后浏览器打开：<br><a id="api-link" href="http://localhost:8787" style="color:var(--red);font-weight:bold">http://localhost:8787</a></div>`;
     return;
   }
   try{
     const songs = await (await fetch(_apiBase+"/api/songs")).json();
     if(!songs.length){
-      list.innerHTML = '<div class="empty-hint">曲库空空如也～<br>点下方按钮导入一首歌。</div>';
+      list.innerHTML = `<div class="empty-hint">曲库空空如也～<br>点下方按钮导入一首歌，<br>让先生给你吹出个谱面来。</div>`;
       return;
     }
     list.innerHTML = songs.map(s=>`
@@ -607,7 +357,7 @@ async function refreshSongs(){
         <button class="del" data-del="${s.cache_id}">🗑</button>
       </div>`).join("");
   }catch(e){
-    list.innerHTML = '<div class="empty-hint">⚠️ 连不上预处理服务</div>';
+    list.innerHTML = `<div class="empty-hint">⚠️ 连不上预处理服务<br>请确认电脑上的服务已启动，<br>且手机与电脑在同一 WiFi。</div>`;
   }
 }
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -647,7 +397,7 @@ async function saveTuning(){
   const st = $("#tune-status");
   st.textContent = "保存参数中…";
   const cfg = await (await fetch(_apiBase+"/api/tuning",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(collectTuning())})).json();
-  st.textContent = "已保存";
+  st.textContent = `已保存：hold≥${cfg.holdThreshold}s，最长滑条≤${cfg.maxVisualHold}s，每10秒≤${cfg.maxPer10s}`;
   await loadTuning();
 }
 async function reprocessWithTuning(){
@@ -661,6 +411,7 @@ async function reprocessWithTuning(){
 $("#btn-tune-save").addEventListener("click",()=>saveTuning().catch(e=>$("#tune-status").textContent="保存失败："+e.message));
 $("#btn-tune-reprocess").addEventListener("click",()=>reprocessWithTuning().catch(e=>$("#tune-status").textContent="重生成失败："+e.message));
 $("#tune-accompMinAmp").addEventListener("input",e=>{ const lab=$("#tune-accompMinAmp-val"); if(lab) lab.textContent=Number(e.target.value).toFixed(2); });
+/* 首页扳手 → 打开调参页；返回 → 回到选歌 */
 $("#btn-tune-open").addEventListener("click",()=>{ loadTuning(); showScreen("tune"); });
 $("#btn-tune-back").addEventListener("click",()=>{ showScreen("select"); refreshSongs(); });
 
@@ -674,10 +425,7 @@ $("#song-list").addEventListener("click", async e=>{
     return;
   }
   const card = e.target.closest(".song-card");
-  if(card){
-    if(!USER.id){ alert("请先登录再开始游戏"); showScreen("login"); return; }
-    startGame(card.dataset.id);
-  }
+  if(card) startGame(card.dataset.id);
 });
 
 /* ---------------- 导入 & 预处理进度 ---------------- */
@@ -695,7 +443,10 @@ $("#file-input").addEventListener("change", async e=>{
     const {job_id} = await (await fetch(_apiBase+"/api/upload",{method:"POST",body:fd})).json();
     pollJob(job_id);
   }catch(err){
-    alert("上传失败："+err.message);
+    const msg = !_apiBase
+      ? "未连接到预处理服务，请通过 http://localhost:8787 访问（不能直接打开本地文件）"
+      : err.message;
+    alert("上传失败："+msg);
     showScreen("select");
   }
 });
@@ -726,10 +477,10 @@ async function pollJob(jobId, opts={}){
         if(j.cache_id && !opts.backToSelect){
           setTimeout(()=>startGame(j.cache_id), 500);
         }else{
-          setTimeout(()=>{ showScreen("select"); refreshSongs(); loadTuning(); }, 500);
+          setTimeout(()=>{ showScreen("select"); refreshSongs(); loadTuning(); $("#tune-status").textContent="重生成完成，可以选歌试玩"; }, 500);
         }
       }
-    }catch(e){}
+    }catch(e){ /* 网络抖动，继续轮询 */ }
   }, 700);
 }
 
@@ -751,31 +502,39 @@ function resize(){
 }
 window.addEventListener("resize", resize);
 
-const PERFECT_T = 0.09, GOOD_T = 0.18;
-const PERFECT_Y = 0.10, GOOD_Y = 0.22;
-const SCROLL_TIME = 2.2;
-const SKIP_WINDOW = 10;
-const SKIP_MIN = 3;
+/* 判定参数 */
+const PERFECT_T = 0.09, GOOD_T = 0.18;       // 秒
+const PERFECT_Y = 0.10, GOOD_Y = 0.22;       // 归一化音高距离
+const SCROLL_TIME = 2.2;                     // 音符从右边缘到判定线秒数
+const SKIP_WINDOW = 10;                       // 开局前 N 秒显示「跳过前奏」按钮
+const SKIP_MIN = 3;                           // 前奏短于此值则无需显示按钮
+const BLANK_SKIP_MIN = 15;                    // 下一音符仍在 15 秒后时，允许跳过空白段
 const BASE_SCORE = 1000;
 
-const G = {
+const G = {   // 游戏运行时状态
   chart:null, audio:null, cacheId:null, title:"",
   notes:[], startTime:0, playing:false, over:false,
   skipped:false, skipTarget:0, skipBtnShown:false,
+  blankSkipTarget:0, blankSkipShown:false,
   score:0, combo:0, maxCombo:0, perfect:0, good:0, miss:0,
   touch:{down:false, y:0.5, id:null},
   raf:0, judgeX:0, padTop:0, playH:0, zoneW:0,
   particles:[], puff:0,
 };
 
+/* -------- 唢呐音色合成（触摸反馈） -------- */
 let AC=null, synth=null, suonaBus=null;
-const SUONA_MASTER_GAIN = 1.8;
+const SUONA_MASTER_GAIN = 1.8;   // 唢呐整体增益（加强，配合限制器防削波）
 function initAudioCtx(){
   if(!AC){
     AC = new (window.AudioContext||window.webkitAudioContext)();
+    // 公共唢呐总线：限制器 + 主增益，提升响度同时避免削波破音
     const comp = AC.createDynamicsCompressor();
-    comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 12;
-    comp.attack.value = 0.003; comp.release.value = 0.14;
+    comp.threshold.value = -12;
+    comp.knee.value = 8;
+    comp.ratio.value = 12;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.14;
     const master = AC.createGain();
     master.gain.value = SUONA_MASTER_GAIN;
     comp.connect(master); master.connect(AC.destination);
@@ -821,11 +580,13 @@ function suonaOff(){
     synth=null;
   }
 }
-function yToFreq(yNorm){
+function yToFreq(yNorm){ // yNorm: 0=底部低音 1=顶部高音
   const pr = G.chart.pitchRange;
   const midi = pr.low + yNorm*(pr.high-pr.low);
   return 440*Math.pow(2,(midi-69)/12);
 }
+/* 音符在游戏时刻 t 应有的归一化音高：长条若有音高折线(curve)，按曲线插值；
+   否则取固定 y。手指沿这条线滑动即可奏出歌曲调子。 */
 function noteYatT(n, t){
   if(n.curve && n.curve.length>=2){
     const local = t - n.time;
@@ -852,12 +613,15 @@ function noteFreqAtT(n, t){
       if(local <= c[i].dt){
         const a=c[i-1], b=c[i];
         const f=(local-a.dt)/Math.max(1e-4,(b.dt-a.dt));
+        // 频率按对数插值，更接近音乐音高的线性滑音
         return a.freq * Math.pow(b.freq/a.freq, f);
       }
     }
   }
   return n.freq || yToFreq(n.y);
 }
+/* 实时吹奏音高：手指接近某音符时锁定到该音符的真实频率，
+   保证唢呐吹出的音与唱腔逐音一致（这是“曲谱搭得上唱腔”的关键）。 */
 function liveFreq(){
   const y = G.touch.y;
   if(G.playing){
@@ -865,6 +629,7 @@ function liveFreq(){
     let best=null, bestDy=GOOD_Y*1.6;
     for(const n of G.notes){
       if(n.state>=2) continue;
+      // 长条在其持续期间都算「附近」，便于手指沿折线滑动时持续锁定音高
       const within = n.type==="hold"
         ? (t>=n.time-0.28 && t<=n.time+n.dur+0.28)
         : (Math.abs(n.time - t) <= 0.28);
@@ -878,6 +643,7 @@ function liveFreq(){
   return yToFreq(y);
 }
 
+/* -------- 开始游戏 -------- */
 async function startGame(cacheId){
   showScreen("loading");
   setStage("done",0.5,"加载谱面与原曲…");
@@ -885,24 +651,28 @@ async function startGame(cacheId){
     const chart = await (await fetch(`${_apiBase}/api/song/${cacheId}/chart`)).json();
     const audio = new Audio(`${_apiBase}/api/song/${cacheId}/audio`);
     audio.preload = "auto";
-    audio.volume = 0.35;
+    audio.volume = 0.35;   // 背景音乐音量（降低，突出唢呐）
     await new Promise((res,rej)=>{
       audio.addEventListener("canplaythrough",res,{once:true});
       audio.addEventListener("error",()=>rej(new Error("音频加载失败")),{once:true});
       audio.load();
-      setTimeout(res, 8000);
+      setTimeout(res, 8000); // 兜底
     });
     G.chart = chart; G.audio = audio; G.cacheId = cacheId; G.title = chart.title;
+    // 跳过前奏目标点：第一个人声音符前 SCROLL_TIME，保证首音符有完整滑入时间
+    // 不在开局直接跳，而是把按钮放到游戏内，让玩家在开局前 10 秒自行决定是否跳过
     G.skipTarget = chart.notes.length
       ? Math.max(0, chart.notes[0].time - SCROLL_TIME) : 0;
-    G.skipped = false; G.skipBtnShown = false;
+    G.skipped = false; G.skipBtnShown = false; G.blankSkipTarget = 0; G.blankSkipShown = false;
     resetRun();
     showScreen("play");
     resize();
     layout();
     initAudioCtx();
+    // 3-2-1 倒计时后播放（若在倒计时期间已点「跳过前奏」，需对齐到已 seek 的位置）
     countdown(3, ()=>{
       if(G.skipped){ try{ G.audio.currentTime = G.skipTarget; }catch(e){} }
+      // 用真实音频位置校准时钟：否则时钟从 0 起算而音频已跳到前奏处，判定全错位（表现为「跳过失败」）
       G.startTime = performance.now()/1000 - G.audio.currentTime + 0.05;
       audio.play().catch(()=>{});
       G.playing = true;
@@ -915,10 +685,13 @@ async function startGame(cacheId){
   }
 }
 function resetRun(){
+  // 开局载入完整谱面（跳过前奏在游戏内运行时触发）
   G.notes = G.chart.notes.map(n=>({...n, state:0, holdGot:0, holdNeed:0, grade:null}));
+  // state: 0未判 1按中(hold) 2完成 3miss
   G.score=0; G.combo=0; G.maxCombo=0; G.perfect=0; G.good=0; G.miss=0;
   G.playing=false; G.over=false; G.particles=[]; G.puff=0;
   G.touch={down:false,y:0.5,id:null};
+  hideBlankSkipBtn();
   $("#hud-score").textContent="0";
   $("#hud-title").textContent=G.title;
   updateCombo();
@@ -927,7 +700,9 @@ function applySkip(){
   if(G.skipped || !G.audio || G.skipTarget <= 0) return;
   G.skipped = true;
   try{ G.audio.currentTime = G.skipTarget; }catch(e){}
+  // 重基时钟：使 gameTime() 与 audio.currentTime 始终相等
   G.startTime = performance.now()/1000 - G.audio.currentTime;
+  // 丢弃跳过点之前的音符（不计入漏击），只玩人声部分
   G.notes = G.chart.notes
     .filter(n => n.time >= G.skipTarget - 0.001)
     .map(n=>({...n, state:0, holdGot:0, holdNeed:0, grade:null}));
@@ -947,6 +722,44 @@ function hideSkipBtn(){
   G.skipBtnShown = false;
   document.getElementById("btn-skip-intro").classList.remove("show");
 }
+function showBlankSkipBtn(){
+  if(G.blankSkipShown) return;
+  G.blankSkipShown = true;
+  $("#btn-skip-blank").classList.add("show");
+}
+function hideBlankSkipBtn(){
+  G.blankSkipShown = false;
+  $("#btn-skip-blank").classList.remove("show");
+}
+function updateBlankSkipBtn(t){
+  if(!G.playing || G.over || !G.audio) return hideBlankSkipBtn();
+  // 前奏阶段由“跳过前奏”负责，两个按钮共用同一位置，不能同时展示。
+  if(!G.skipped && G.skipTarget > SKIP_MIN && t < Math.min(SKIP_WINDOW, G.skipTarget)) return hideBlankSkipBtn();
+  // 只寻找尚未判定、且还没有滑入判定区的下一音符；演奏中的 hold 不会触发跳过。
+  const next = G.notes.find(n=>n.state===0 && n.time > t + GOOD_T);
+  if(!next || next.time - t < BLANK_SKIP_MIN) return hideBlankSkipBtn();
+  // 留出完整滑入时间，避免跳转后音符直接压在判定线上。
+  G.blankSkipTarget = Math.max(t, next.time - SCROLL_TIME);
+  if(G.blankSkipTarget <= t + 0.1) return hideBlankSkipBtn();
+  showBlankSkipBtn();
+}
+function applyBlankSkip(){
+  const from = gameTime();
+  const target = G.blankSkipTarget;
+  if(!G.playing || !G.audio || target <= from + 0.1) return;
+  G.touch.down = false;
+  G.touch.id = null;
+  suonaOff();
+  try{ G.audio.currentTime = target; }catch(e){}
+  // 与音频 seek 同步判定时钟；已完成的分数/连击保留，未来音符继续照常游玩。
+  G.startTime = performance.now()/1000 - target;
+  hideBlankSkipBtn();
+  const toast = $("#skip-toast");
+  toast.textContent = `已跳过 ${Math.round(target-from)} 秒空白 · 准备开吹 📯`;
+  toast.classList.add("show");
+  clearTimeout(G._toastT);
+  G._toastT = setTimeout(()=>toast.classList.remove("show"), 1600);
+}
 let cdVal=0, cdCb=null, cdTimer=0;
 function countdown(n, cb){
   cdVal=n; cdCb=cb;
@@ -956,15 +769,17 @@ function countdown(n, cb){
     if(cdVal<=0){ clearInterval(cdTimer); cdCb&&cdCb(); cdVal=0; }
   },1000);
 }
+
 function layout(){
-  G.zoneW  = Math.max(90, W*0.26);
-  G.judgeX = G.zoneW;
+  G.zoneW  = Math.max(90, W*0.26);          // 左侧触摸区宽
+  G.judgeX = G.zoneW;                        // 判定线
   G.padTop = Math.max(70, H*0.14);
   G.playH  = H - G.padTop - Math.max(90, H*0.16);
 }
 const noteScreenY = n => G.padTop + (1-n.y)*G.playH;
 const yPxToNorm = py => Math.min(1,Math.max(0, 1-(py-G.padTop)/G.playH ));
 
+/* -------- 触摸 -------- */
 canvas.addEventListener("touchstart", e=>{
   e.preventDefault(); initAudioCtx();
   for(const t of e.changedTouches){
@@ -994,12 +809,14 @@ function touchEnd(e){
 }
 canvas.addEventListener("touchend",touchEnd,{passive:false});
 canvas.addEventListener("touchcancel",touchEnd,{passive:false});
+/* 桌面调试: 鼠标 */
 canvas.addEventListener("mousedown",e=>{initAudioCtx();
   if(e.clientX<=G.zoneW*1.35){G.touch.down=true;G.touch.y=yPxToNorm(e.clientY);G.touch.id=1;
   if(G.chart) suonaOn(liveFreq());}});
 canvas.addEventListener("mousemove",e=>{if(G.touch.down){G.touch.y=yPxToNorm(e.clientY);suonaGlide(liveFreq());}});
 window.addEventListener("mouseup",()=>{if(G.touch.id===1){G.touch.down=false;G.touch.id=null;suonaOff();}});
 
+/* -------- 判定 -------- */
 function gameTime(){ return performance.now()/1000 - G.startTime; }
 function judge(){
   if(!G.playing) return;
@@ -1007,8 +824,9 @@ function judge(){
   for(const n of G.notes){
     if(n.state>=2) continue;
     const dt = t - n.time;
+
     if(n.state===0){
-      if(dt > GOOD_T){ setMiss(n); continue; }
+      if(dt > GOOD_T){ setMiss(n); continue; }          // 过线未接
       if(G.touch.down && Math.abs(dt)<=GOOD_T){
         const ey = noteYatT(n, t);
         const dy = Math.abs(G.touch.y - ey);
@@ -1024,7 +842,7 @@ function judge(){
         }
       }
     }
-    else if(n.state===1){
+    else if(n.state===1){ // hold 按住中（沿音高折线跟随）
       const end = n.time + n.dur;
       const ey = noteYatT(n, t);
       const active = G.touch.down && Math.abs(G.touch.y - ey)<=GOOD_Y*1.2;
@@ -1035,10 +853,12 @@ function judge(){
         else if(ratio>=0.5) finishNote(n,"good");
         else setMiss(n);
       } else if(!active && t > n.time + 0.25 && n.holdGot/Math.max(1,n.holdNeed) < 0.05 ){
+        // 起手后完全脱手且几乎没按到
         setMiss(n);
       }
     }
   }
+  // 结束检测
   if(!G.over){
     const allDone = G.notes.every(n=>n.state>=2);
     const audioEnd = G.audio && (G.audio.ended || (G.chart.duration && t>G.chart.duration+1.5));
@@ -1049,7 +869,7 @@ function finishNote(n, grade){
   n.state=2; n.grade=grade;
   if(grade==="perfect"){G.perfect++;}else{G.good++;}
   G.combo++; G.maxCombo=Math.max(G.maxCombo,G.combo);
-  const mult = 1 + Math.min(G.combo,50)/50;
+  const mult = 1 + Math.min(G.combo,50)/50;            // 连击倍率最高 x2
   G.score += Math.round(BASE_SCORE*(grade==="perfect"?1:0.6)*mult);
   $("#hud-score").textContent = G.score.toLocaleString();
   popJudge(grade); updateCombo(); burst(noteScreenY(n), grade);
@@ -1077,7 +897,7 @@ function burst(y, grade){
   }
 }
 
-/* -------- 结算 + 排行榜 -------- */
+/* -------- 结算 -------- */
 function endGame(){
   G.over=true; G.playing=false; suonaOff();
   try{G.audio.pause();}catch(e){}
@@ -1092,62 +912,14 @@ function endGame(){
   $("#r-good").textContent=G.good;
   $("#r-miss").textContent=G.miss;
   $("#r-maxcombo").textContent=G.maxCombo;
-  // 重置
-  $("#result-mini-lb").classList.remove("show");
-  $("#result-rank-msg").textContent = "";
   showScreen("result");
-  // 自动提交分数
-  if(USER.id && G.chart && G.chart.official){
-    submitResult();
-  }
 }
-
-async function submitResult(){
-  const total = G.notes.length || 1;
-  const acc = (G.perfect + G.good*0.6) / total;
-  const grade = acc>=0.95?"SS":acc>=0.88?"S":acc>=0.75?"A":acc>=0.6?"B":acc>=0.4?"C":"D";
-  try{
-    const res = await fetch(_apiBase+"/api/score",{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        user_id: USER.id, cache_id: G.cacheId, song_title: G.title,
-        score: G.score, max_combo: G.maxCombo,
-        perfect: G.perfect, good: G.good, miss: G.miss, grade: grade
-      })
-    });
-    if(res.ok){
-      const data = await res.json();
-      const lb = await fetch(_apiBase+"/api/leaderboard/"+G.cacheId).then(r=>r.json());
-      $("#result-rank-msg").textContent = `🏅 排名: #${data.rank} / ${lb.length} 人`;
-      renderMiniLB(lb);
-    }
-  }catch(e){}
-}
-
-function renderMiniLB(lb){
-  const el = $("#result-mini-lb");
-  const list = $("#mini-lb-list");
-  if(!lb.length){ el.classList.remove("show"); return; }
-  const top10 = lb.slice(0, 10);
-  list.innerHTML = top10.map(r=>{
-    const cls = r.rank===1?"gold":r.rank===2?"silver":r.rank===3?"bronze":"normal";
-    const gcls = (r.grade==="SS"||r.grade==="S")?"ss":(r.grade==="A"||r.grade==="B")?"a":"";
-    const isMe = r.nickname === USER.nickname;
-    return `<div class="mini-lb-row${isMe?' me':''}">
-      <div class="mlb-rank ${cls}">${r.rank}</div>
-      <div class="mlb-name">${escapeHtml(r.nickname)}</div>
-      <div class="mlb-grade ${gcls}">${r.grade}</div>
-      <div class="mlb-score">${r.score.toLocaleString()}</div>
-    </div>`;
-  }).join("");
-  el.classList.add("show");
-}
-
 $("#btn-retry").addEventListener("click",()=>startGame(G.cacheId));
 $("#btn-back").addEventListener("click",()=>{refreshSongs();showScreen("select");});
 $("#btn-skip-intro").addEventListener("click", applySkip);
+$("#btn-skip-blank").addEventListener("click", applyBlankSkip);
 $("#btn-quit").addEventListener("click",()=>{
-  G.playing=false;G.over=true;suonaOff();hideSkipBtn();
+  G.playing=false;G.over=true;suonaOff();hideSkipBtn();hideBlankSkipBtn();
   try{G.audio.pause();}catch(e){}
   cancelAnimationFrame(G.raf);
   refreshSongs(); showScreen("select");
@@ -1161,30 +933,43 @@ function loop(){
 }
 function draw(){
   const t = G.playing? gameTime() : 0;
+  /* 游戏内「跳过前奏」按钮：开局前 N 秒、且存在可跳过前奏时显示 */
   if(screens.play.classList.contains("active") && !G.skipped
      && G.skipTarget > SKIP_MIN && t < Math.min(SKIP_WINDOW, G.skipTarget)){
     showSkipBtn();
   } else {
     hideSkipBtn();
   }
+  updateBlankSkipBtn(t);
   ctx.clearRect(0,0,W,H);
+
+  /* 背景 */
   const bg=ctx.createLinearGradient(0,0,0,H);
   bg.addColorStop(0,"#241108"); bg.addColorStop(0.6,"#33170b"); bg.addColorStop(1,"#1b0f0a");
   ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  // 灯笼装饰
   drawLantern(W-40, 60+Math.sin(Date.now()/900)*4, 16);
   drawLantern(W-90, 46+Math.cos(Date.now()/1100)*4, 11);
+
+  /* 音高辅助横线 */
   ctx.strokeStyle="rgba(255,255,255,0.05)"; ctx.lineWidth=1;
   for(let i=0;i<=4;i++){
     const y=G.padTop+G.playH*i/4;
     ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
   }
+
+  /* 左侧触摸区 */
   const zone=ctx.createLinearGradient(0,0,G.zoneW,0);
   zone.addColorStop(0,"rgba(192,57,43,0.28)");zone.addColorStop(1,"rgba(192,57,43,0.05)");
   ctx.fillStyle=zone;ctx.fillRect(0,0,G.zoneW,H);
+
+  /* 判定线 */
   ctx.strokeStyle="rgba(245,197,66,0.9)";ctx.lineWidth=3;
   ctx.shadowColor="#f5c542";ctx.shadowBlur=12;
   ctx.beginPath();ctx.moveTo(G.judgeX,G.padTop-14);ctx.lineTo(G.judgeX,G.padTop+G.playH+14);ctx.stroke();
   ctx.shadowBlur=0;
+
+  /* 音符 */
   if(G.chart){
     const speed=(W-G.judgeX)/SCROLL_TIME;
     for(const n of G.notes){
@@ -1200,11 +985,14 @@ function draw(){
         ctx.shadowColor="#f5c542";ctx.shadowBlur=10;
         ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();
         ctx.shadowBlur=0;
+        ctx.fillStyle="var(--red)";
         ctx.fillStyle="#c0392b";
         ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();
       }
     }
   }
+
+  /* 手指气流指示 */
   if(G.touch.down){
     const fy=G.padTop+(1-G.touch.y)*G.playH;
     ctx.fillStyle="rgba(245,197,66,0.25)";
@@ -1213,6 +1001,8 @@ function draw(){
     ctx.beginPath();ctx.arc(G.judgeX,fy,10,0,7);ctx.fill();
     G.puff=Math.min(1,G.puff+0.15);
   } else G.puff=Math.max(0,G.puff-0.1);
+
+  /* 粒子 */
   for(let i=G.particles.length-1;i>=0;i--){
     const p=G.particles[i];
     p.age+=1/60;
@@ -1223,7 +1013,11 @@ function draw(){
     ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
   }
   ctx.globalAlpha=1;
+
+  /* 角色: 圆墨镜长褂先生 */
   drawMaster();
+
+  /* 倒计时 */
   if(cdVal>0){
     ctx.fillStyle="rgba(0,0,0,0.45)";ctx.fillRect(0,0,W,H);
     ctx.fillStyle="#f5c542";ctx.font="900 90px sans-serif";
@@ -1234,6 +1028,8 @@ function draw(){
                                 : "左侧上下滑动 · 对准音符吹奏", W/2, H/2+70);
   }
 }
+/* 折线裁剪：只保留 x>=clipX 的部分（判定线右侧=未判定），
+   跨过判定线的线段在 x=clipX 处插值一个端点，左侧（已判定）自动不画 */
 function clipPolylineLeft(pts, clipX){
   const out=[];
   for(let i=0;i<pts.length;i++){
@@ -1241,7 +1037,7 @@ function clipPolylineLeft(pts, clipX){
     if(p.x>=clipX){
       if(i>0){
         const q=pts[i-1];
-        if(q.x<clipX){
+        if(q.x<clipX){ // 本段跨越判定线 → 在判定线处插值端点
           const r=(clipX-q.x)/(p.x-q.x);
           out.push({x:clipX, y:q.y+(p.y-q.y)*r});
         }
@@ -1266,6 +1062,8 @@ function strokePts(pts){
   }
   ctx.stroke();
 }
+/* 长条沿音高曲线绘制：手指跟随这条平滑曲线即可奏出歌曲调子；
+   已越过判定线的线段自动消失，未判定的部分仍在判定线右侧 */
 function drawHold(n, t, speed){
   const curve = (n.curve && n.curve.length>=2)
     ? n.curve
@@ -1274,22 +1072,34 @@ function drawHold(n, t, speed){
     x: G.judgeX + (n.time + p.dt - t)*speed,
     y: G.padTop + (1-p.y)*G.playH
   }));
+  // 离屏剔除（整条在判定线右侧很远处或整条已在左侧远处）
   let minx=1e9, maxx=-1e9;
   for(const p of pts0){ if(p.x<minx)minx=p.x; if(p.x>maxx)maxx=p.x; }
   if(maxx < G.judgeX-60 || minx > W+60) return;
+  // 只绘制判定线右侧（未判定）部分
   const pts = clipPolylineLeft(pts0, G.judgeX);
   if(!pts) return;
   const done = n.state===2, holding = n.state===1;
   const col = done ? "#7ec97e" : holding ? "#f5c542" : "rgba(245,197,66,0.85)";
   ctx.save();
   ctx.lineCap="round"; ctx.lineJoin="round";
+  // 外发光底
   ctx.strokeStyle = done ? "rgba(126,201,126,0.30)" : "rgba(245,197,66,0.28)";
   ctx.lineWidth=22; strokePts(pts);
+  // 主线
   ctx.strokeStyle=col; ctx.lineWidth=13; strokePts(pts);
+  // 不再绘制中间折点，避免视觉上强调「折」；只保留首尾端点提示可跟随的旋律线
+  // 端点强调：头在判定线、尾在右侧
   ctx.fillStyle = done ? "#7ec97e" : "#fff";
   ctx.beginPath(); ctx.arc(pts[0].x,pts[0].y,11,0,7); ctx.fill();
   ctx.beginPath(); ctx.arc(pts[pts.length-1].x,pts[pts.length-1].y,11,0,7); ctx.fill();
   ctx.restore();
+}
+function roundRect(x,y,w,h,r){
+  r=Math.min(r,h/2,w/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
 }
 function drawLantern(x,y,r){
   ctx.fillStyle="#c0392b";
@@ -1300,174 +1110,122 @@ function drawLantern(x,y,r){
   ctx.strokeStyle="rgba(245,197,66,0.5)";ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(x,y-r*1.15);ctx.lineTo(x,y+r*1.15);ctx.stroke();
 }
+/* 圆墨镜 + 长褂 + 唢呐 的先生（矢量绘制） */
 function drawMaster(){
   const baseX = G.zoneW*0.42;
   const baseY = H - Math.max(46, H*0.075);
-  const s = Math.max(0.8, Math.min(1.25, H/740));
-  const blow = G.puff;
+  const s = Math.max(0.8, Math.min(1.25, H/740));   // 缩放
+  const blow = G.puff;                               // 0~1 吹奏程度
   const bob = Math.sin(Date.now()/300)*2*(G.touch.down?1.6:0.6);
   ctx.save();
   ctx.translate(baseX, baseY+bob);
   ctx.scale(s,s);
+
+  /* 长褂身体 */
   ctx.fillStyle="#3a4a6b";
   ctx.beginPath();
-  ctx.moveTo(-34,10);ctx.quadraticCurveTo(-40,-46,-16,-58);ctx.lineTo(16,-58);
-  ctx.quadraticCurveTo(40,-46,34,10);ctx.closePath();ctx.fill();
+  ctx.moveTo(-34,10);
+  ctx.quadraticCurveTo(-40,-46,-16,-58);
+  ctx.lineTo(16,-58);
+  ctx.quadraticCurveTo(40,-46,34,10);
+  ctx.closePath();ctx.fill();
+  // 长褂开襟
   ctx.strokeStyle="#22304f";ctx.lineWidth=2.5;
   ctx.beginPath();ctx.moveTo(0,-56);ctx.quadraticCurveTo(8,-30,4,8);ctx.stroke();
+  // 盘扣
   ctx.fillStyle="#f5c542";
   for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(5,-44+i*14,2.2,0,7);ctx.fill();}
-  const cheek = 1 + blow*0.25;
+
+  /* 头 */
+  const cheek = 1 + blow*0.25;   // 腮帮鼓起
   ctx.fillStyle="#f0c9a0";
-  ctx.beginPath();ctx.ellipse(0,-78, 24*cheek, 22, 0, 0, 7);ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(0,-78, 24*cheek, 22, 0, 0, 7);ctx.fill();
+  // 瓜皮帽
   ctx.fillStyle="#22304f";
   ctx.beginPath();ctx.arc(0,-86,22,Math.PI,0);ctx.fill();
   ctx.beginPath();ctx.arc(0,-108,4,0,7);ctx.fill();
+  // 圆墨镜
   ctx.fillStyle="#171717";
   ctx.beginPath();ctx.arc(-10,-80,7.5,0,7);ctx.fill();
   ctx.beginPath();ctx.arc(11,-80,7.5,0,7);ctx.fill();
   ctx.strokeStyle="#171717";ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(-3,-80);ctx.lineTo(4,-80);ctx.stroke();
+  // 镜片反光
   ctx.fillStyle="rgba(255,255,255,0.35)";
   ctx.beginPath();ctx.arc(-12,-82,2.4,0,7);ctx.fill();
   ctx.beginPath();ctx.arc(9,-82,2.4,0,7);ctx.fill();
+  // 八字胡
   ctx.strokeStyle="#3a2b1d";ctx.lineWidth=2.4;ctx.lineCap="round";
   ctx.beginPath();ctx.moveTo(-4,-68);ctx.quadraticCurveTo(-12,-66,-16,-70);ctx.stroke();
   ctx.beginPath();ctx.moveTo(6,-68);ctx.quadraticCurveTo(14,-66,18,-70);ctx.stroke();
+  // 嘴(吹奏时O形)
   ctx.fillStyle="#8e5b47";
   ctx.beginPath();
   if(blow>0.2) ctx.arc(2,-64,3.5+blow*1.5,0,7);
   else ctx.ellipse(2,-64,5,1.8,0,0,7);
   ctx.fill();
-  ctx.save();ctx.translate(8,-64);ctx.rotate(-0.5 - blow*0.06);
-  ctx.fillStyle="#8a5a2b";ctx.fillRect(0,-3,46,6);
+
+  /* 唢呐（朝右上方） */
+  ctx.save();
+  ctx.translate(8,-64);
+  ctx.rotate(-0.5 - blow*0.06);
+  // 杆
+  ctx.fillStyle="#8a5a2b";
+  ctx.fillRect(0,-3,46,6);
+  // 音孔
   ctx.fillStyle="#5d3a17";
   for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(10+i*9,0,1.6,0,7);ctx.fill();}
+  // 喇叭碗
   ctx.fillStyle="#f5c542";
   ctx.beginPath();
   ctx.moveTo(46,-4);ctx.lineTo(66,-15);ctx.quadraticCurveTo(72,0,66,15);ctx.lineTo(46,4);
   ctx.closePath();ctx.fill();
   ctx.strokeStyle="#c98a12";ctx.lineWidth=1.5;
   ctx.beginPath();ctx.ellipse(66.5,0,4,15,0,0,7);ctx.stroke();
+  // 吹奏时喇叭口音波
   if(blow>0.3){
     ctx.strokeStyle=`rgba(245,197,66,${0.5*blow})`;
     for(let i=1;i<=2;i++){
-      ctx.lineWidth=2;ctx.beginPath();
-      ctx.arc(70,0,8*i+ (Date.now()/60%8),-0.7,0.7);ctx.stroke();
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.arc(70,0,8*i+ (Date.now()/60%8),-0.7,0.7);
+      ctx.stroke();
     }
   }
   ctx.restore();
+
+  /* 手 */
   ctx.fillStyle="#f0c9a0";
   ctx.beginPath();ctx.arc(22,-46,6,0,7);ctx.fill();
   ctx.beginPath();ctx.arc(34,-52,6,0,7);ctx.fill();
   ctx.restore();
 }
 
-/* -------- 排行榜页面 -------- */
-let lbTab = "global";
-let lbSongs = [];
-
-$("#btn-leaderboard").addEventListener("click", openLeaderboard);
-$("#lb-back").addEventListener("click", ()=>{ showScreen("select"); refreshSongs(); });
-
-document.querySelectorAll(".lb-tabs button").forEach(btn=>{
-  btn.addEventListener("click", ()=>{
-    document.querySelectorAll(".lb-tabs button").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
-    lbTab = btn.dataset.tab;
-    $("#lb-song-select").style.display = lbTab==="song" ? "block" : "none";
-    loadLeaderboard();
-  });
-});
-
-$("#lb-song-picker").addEventListener("change", loadLeaderboard);
-
-async function openLeaderboard(){
-  if(!_apiBase){ alert("服务未连接"); return; }
-  try{
-    lbSongs = await (await fetch(_apiBase+"/api/songs")).json();
-    const sel = $("#lb-song-picker");
-    sel.innerHTML = lbSongs.map(s=>
-      `<option value="${s.cache_id}">${escapeHtml(s.title)}</option>`
-    ).join("");
-    if(lbSongs.length>0 && G.cacheId) sel.value = G.cacheId;
-  }catch(e){ lbSongs = []; }
-  showScreen("leaderboard");
-  loadLeaderboard();
-}
-
-async function loadLeaderboard(){
-  const list = $("#lb-list");
-  list.innerHTML = '<div class="lb-empty">加载中…</div>';
-  if(lbTab==="song"){
-    const cid = $("#lb-song-picker").value;
-    if(!cid){ list.innerHTML = '<div class="lb-empty">曲库暂无歌曲</div>'; return; }
-    try{
-      const data = await (await fetch(_apiBase+"/api/leaderboard/"+cid)).json();
-      renderSongLB(data);
-    }catch(e){ list.innerHTML = '<div class="lb-empty">加载失败</div>'; }
-  }else{
-    try{
-      const data = await (await fetch(_apiBase+"/api/leaderboard")).json();
-      renderGlobalLB(data);
-    }catch(e){ list.innerHTML = '<div class="lb-empty">加载失败</div>'; }
-  }
-}
-
-function renderSongLB(data){
-  const list = $("#lb-list");
-  if(!data.length){ list.innerHTML = '<div class="lb-empty">还没有人玩过这首歌<br>快去吹一曲吧 📯</div>'; return; }
-  list.innerHTML = data.map(r=>{
-    const cls = r.rank===1?"gold":r.rank===2?"silver":r.rank===3?"bronze":"normal";
-    const gcls = (r.grade==="SS"||r.grade==="S")?"ss":(r.grade==="A"||r.grade==="B")?"a":"";
-    return `<div class="lb-row" style="${r.nickname===USER.nickname?'background:#fff8e0;border:2px solid var(--gold)':''}">
-      <div class="lb-rank ${cls}">${r.rank}</div>
-      <div class="lb-info">
-        <b>${escapeHtml(r.nickname)}</b>
-        <span>最大连击 ${r.max_combo} · ${r.perfect}P/${r.good}G/${r.miss}M</span>
-      </div>
-      <div class="lb-grade ${gcls}">${r.grade}</div>
-      <div class="lb-score">${r.score.toLocaleString()}</div>
-    </div>`;
-  }).join("");
-}
-
-function renderGlobalLB(data){
-  const list = $("#lb-list");
-  if(!data.length){ list.innerHTML = '<div class="lb-empty">还没有玩家成绩<br>快去吹一曲吧 📯</div>'; return; }
-  list.innerHTML = data.map(r=>{
-    const cls = r.rank===1?"gold":r.rank===2?"silver":r.rank===3?"bronze":"normal";
-    const gcls = (r.best_grade==="SS"||r.best_grade==="S")?"ss":(r.best_grade==="A"||r.best_grade==="B")?"a":"";
-    return `<div class="lb-row" style="${r.nickname===USER.nickname?'background:#fff8e0;border:2px solid var(--gold)':''}">
-      <div class="lb-rank ${cls}">${r.rank}</div>
-      <div class="lb-info">
-        <b>${escapeHtml(r.nickname)}</b>
-        <span>${r.song_count} 首歌</span>
-      </div>
-      <div class="lb-grade ${gcls}">${r.best_grade}</div>
-      <div class="lb-score">${r.total_score.toLocaleString()}</div>
-    </div>`;
-  }).join("");
-}
-
 /* -------- 初始化 -------- */
 resize(); layout();
 detectAPI().then(ok=>{
   if(!ok){
+    // 尝试从 URL 参数读取（方便手机端指定电脑 IP）
     const p = new URLSearchParams(location.search);
     if(p.get("server")){ _apiBase = p.get("server"); ok=true; }
   }
   if(!ok) showApiHelp();
-  if(initUser()){
-    // 已登录，verifySession 会自动跳转
-  } else {
-    showScreen("login");
-  }
+  refreshSongs();
+  loadTuning();
 });
 function showApiHelp(){
   const list = $("#song-list");
-  list.innerHTML = '<div class="empty-hint" style="text-align:left;padding:30px 24px;line-height:1.8"><b style="font-size:16px;color:var(--red)">🔴 需要启动预处理服务</b></div>';
+  list.innerHTML = `<div class="empty-hint" style="text-align:left;padding:30px 24px;line-height:1.8">
+    <b style="font-size:16px;color:var(--red)">🔴 需要启动预处理服务</b><br><br>
+    1. 终端执行：<br>
+    <code style="background:#eee;padding:3px 8px;border-radius:4px;font-size:13px">cd ~/Desktop/Workbuddy/suona-game && ./start.sh</code><br><br>
+    2. 浏览器打开：<br>
+    <a href="http://localhost:8787" id="api-link" style="color:var(--red);font-weight:bold;font-size:15px">👉 http://localhost:8787</a><br><br>
+    <span style="opacity:.6;font-size:12px">手机游玩：把上面地址中的 localhost 换成电脑的局域网 IP</span>
+  </div>`;
 }
+// 保活绘制（选歌界面不跑 raf）
 </script>
 </body>
 </html>

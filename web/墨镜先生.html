@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>墨镜先生 · H5 节奏游戏角色动画系统</title>
+<style>
+  /* ============================================================
+     墨镜先生 — 2D 卡通角色动画演示
+     结构：内联 SVG 角色(拆分成可动部件) + CSS 动画 + JS 状态机
+     说明：
+       · 角色所有状态通过给 #character 切换 class 实现
+         (state-idle / state-playing / state-perfect / state-miss
+          / state-high_score / state-low_score)
+       · 循环类动画(待机/吹奏)持续播放
+       · 单次类动画(Perfect/Miss)播放完由 JS 自动回到目标状态
+       · 定格类(高分/低分)停留在最终帧，直到再次点击按钮
+     ============================================================ */
+
+  :root {
+    --gown: #1F3A5F;        /* 深蓝长褂 */
+    --gown-dark: #16293F;
+    --gown-light: #27456B;
+    --skin: #F4C9A0;        /* 肤色 */
+    --shoe: #2B2B2B;        /* 黑布鞋 */
+    --lens: #111111;        /* 墨镜镜片(纯黑小圆墨镜) */
+    --wood: #8B4513;        /* 唢呐木管 */
+    --brass: #D4A017;       /* 唢呐喇叭口 */
+    --gold: #E8B923;        /* 铜钱金 */
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    /* 国风市井暖调背景：暖色径向渐变 + 轻微暗角 */
+    background:
+      radial-gradient(circle at 50% 28%, #FBE7C6 0%, #EECB93 52%, #D9A85F 100%);
+    color: #4A2F18;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 40px;
+  }
+
+  h1 {
+    margin: 22px 0 2px;
+    font-size: 20px;
+    letter-spacing: 2px;
+  }
+  .subtitle { font-size: 13px; opacity: .7; margin-bottom: 6px; }
+
+  /* 两侧灯笼装饰，强化市井氛围 */
+  .lantern {
+    position: fixed; top: 40px; width: 34px; height: 46px;
+    background: radial-gradient(circle at 50% 35%, #E94F3D, #B91D1D);
+    border-radius: 50% / 42%;
+    box-shadow: 0 0 18px rgba(233,79,61,.55);
+    opacity: .9;
+  }
+  .lantern::before { content:""; position:absolute; left:50%; top:-12px; width:2px; height:12px; background:#7a4a12; transform:translateX(-50%); }
+  .lantern.left { left: 6%; }
+  .lantern.right { right: 6%; }
+
+  /* 角色舞台 */
+  .scene {
+    position: relative;
+    width: 320px; height: 440px;
+    margin-top: 10px;
+  }
+  .character { width: 300px; height: 400px; margin: 0 auto; }
+
+  .status {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    background: rgba(255,255,255,.5);
+    padding: 4px 14px;
+    border-radius: 20px;
+  }
+
+  /* 下方控制按钮 */
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; max-width: 540px; margin-top: 18px;
+  }
+  .btn {
+    border: 2px solid #C0392B;
+    background: #fff;
+    color: #C0392B;
+    font-size: 14px; font-weight: 600;
+    padding: 9px 14px;
+    border-radius: 22px;
+    cursor: pointer;
+    transition: transform .15s, background .2s, color .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.active {
+    background: #C0392B; color: #fff;
+    box-shadow: 0 4px 14px rgba(192,57,43,.4);
+  }
+
+  /* ============================================================
+     SVG 角色配色与部件样式
+     ============================================================ */
+  .char-svg { display: block; overflow: visible; }
+  .shadow { fill: rgba(60,30,10,.18); }
+
+  .gown { fill: var(--gown); }
+  .gown-seam { stroke: var(--gown-dark); stroke-width: 3; fill: none; }
+  .sleeve { fill: var(--gown-light); }
+  .shoe { fill: var(--shoe); }
+  .face, .hand, .ear, .neck { fill: var(--skin); }
+  .cheek { fill: #F2A0A0; opacity: .5; }
+
+  .eye { fill: #3A2A1A; }
+  .eye-shine { fill: #fff; }
+
+  .eyebrow {
+    stroke: #5A3A22; stroke-width: 3; fill: none; stroke-linecap: round;
+    transition: transform .3s ease;
+    transform-box: fill-box; transform-origin: center;
+  }
+  .mouth {
+    fill: none; stroke: #9B3B2E; stroke-width: 4; stroke-linecap: round;
+    transition: transform .4s ease;
+    transform-box: fill-box; transform-origin: center;
+  }
+
+  .sunglasses {
+    transition: transform .5s ease;
+    transform-box: fill-box; transform-origin: center;
+  }
+  .lens { fill: var(--lens); }
+  .temple { stroke: var(--lens); stroke-width: 4; stroke-linecap: round; }
+  .bridge { fill: var(--lens); }
+  .lens-flash { fill: #FFFFFF; opacity: 0; }  /* Perfect 白光（黑色镜片上更醒目） */
+  .crack {
+    stroke: #EDEDED; stroke-width: 1.6; fill: none;
+    opacity: 0; transition: opacity .4s ease;
+  }
+  .tears { opacity: 0; transition: opacity .3s ease; }
+  .tear { fill: #6FB7E8; transform-box: fill-box; transform-origin: center; }
+
+  .arm-stroke { fill: none; stroke: var(--gown-light); stroke-width: 22; stroke-linecap: round; }
+  .suona-body { fill: var(--wood); }                 /* 木杆 */
+  .suona-hole { fill: #5A3210; }                     /* 按孔 */
+  .suona-bell { fill: var(--brass); }                /* 铜碗喇叭口 */
+  .suona-bell-inner { fill: #A87B12; }               /* 喇叭口内沿暗部 */
+  .suona-reed { fill: #EBD9A8; }                     /* 哨片(含在口中) */
+
+  /* Perfect 铜钱：默认隐藏，动画期间飞出 */
+  .coin { opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .coin circle { fill: var(--gold); stroke: #C8941A; stroke-width: 2; }
+  .coin rect { fill: #FFF3C4; }
+
+  /* 可动分组：统一以自身包围盒为变换基准 */
+  .body { transform-box: fill-box; transform-origin: 50% 100%; }  /* 摇摆以双脚为轴 */
+  .head { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .45s ease; }
+  .arm-free { transform-box: fill-box; transform-origin: 12% 85%; transition: transform .5s ease; } /* 以左肩为轴 */
+  .cheek { transform-box: fill-box; transform-origin: center; }
+  .fingers { transform-box: fill-box; transform-origin: center; }
+
+  /* ============================================================
+     关键帧
+     ============================================================ */
+  @keyframes sway {            /* 待机/吹奏：身体左右轻摆(呼吸感) */
+    0%, 100% { transform: rotate(-2.5deg); }
+    50%      { transform: rotate(2.5deg); }
+  }
+  @keyframes cheekPuff {       /* 吹奏：脸颊规律鼓起/凹陷 */
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.35); }
+  }
+  @keyframes fingerBounce {    /* 吹奏：手指在唢呐上跳动(模拟按孔) */
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+  @keyframes lensFlash {       /* Perfect：镜片闪白光 */
+    0%, 100% { opacity: 0; }
+    20%, 55% { opacity: .95; }
+  }
+  @keyframes coinFly {         /* Perfect：铜钱向上飘散并消失 */
+    0%   { transform: translate(0,0) scale(.5) rotate(0deg); opacity: 0; }
+    12%  { opacity: 1; }
+    100% { transform: translate(var(--dx, 0), -210px) scale(1) rotate(220deg); opacity: 0; }
+  }
+  @keyframes cough {           /* Miss：身体前倾咳嗽两下(上下抖动) */
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    12% { transform: translateY(7px) rotate(-3deg); }
+    22% { transform: translateY(0) rotate(0deg); }
+    36% { transform: translateY(7px) rotate(-3deg); }
+    46% { transform: translateY(0) rotate(0deg); }
+  }
+  @keyframes mouthTwitch {     /* 低分：嘴角小幅度快速抽搐 */
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    50% { transform: translateX(2px); }
+    75% { transform: translateX(-1px); }
+  }
+  @keyframes tearDrop {         /* 低分：泪珠从眼角滑落 */
+    0%   { transform: translateY(0); opacity: 0; }
+    15%  { opacity: 1; }
+    80%  { opacity: 1; }
+    100% { transform: translateY(26px); opacity: 0; }
+  }
+
+  /* ============================================================
+     状态 → 动画 映射
+     ============================================================ */
+
+  /* 1. 待机 idle（循环） */
+  .state-idle .body { animation: sway 3.2s ease-in-out infinite; }
+
+  /* 2. 吹奏 playing（循环） */
+  .state-playing .body { animation: sway 3.2s ease-in-out infinite; }
+  .state-playing .cheek { animation: cheekPuff .9s ease-in-out infinite; }
+  .state-playing .fingers { animation: fingerBounce .45s ease-in-out infinite; }
+  .state-playing .fingers-l { animation: fingerBounce .45s ease-in-out infinite; animation-delay: .12s; } /* 左手同按孔 */
+
+  /* 3. Perfect（单次 1.5s → 回吹奏） */
+  .state-perfect .body { animation: sway 3.2s ease-in-out infinite; }
+  .state-perfect .fingers { animation: fingerBounce .45s ease-in-out infinite; }       /* 双手保持按孔吹奏 */
+  .state-perfect .fingers-l { animation: fingerBounce .45s ease-in-out infinite; animation-delay: .12s; }
+  .state-perfect .lens-flash { animation: lensFlash .7s ease-in-out 2; }  /* 闪两道白光 */
+  .state-perfect .coin { animation: coinFly 1.4s ease-out forwards; }
+  .state-perfect .coin:nth-of-type(1) { --dx: -36px; animation-delay: .00s; }
+  .state-perfect .coin:nth-of-type(2) { --dx: -12px; animation-delay: .12s; }
+  .state-perfect .coin:nth-of-type(3) { --dx:  10px; animation-delay: .24s; }
+  .state-perfect .coin:nth-of-type(4) { --dx:  30px; animation-delay: .10s; }
+  .state-perfect .coin:nth-of-type(5) { --dx: -22px; animation-delay: .30s; }
+
+  /* 4. Miss（单次 2s → 回待机） */
+  .state-miss .body { animation: cough 2s ease-in-out; }
+  .state-miss .fingers { animation: fingerBounce .45s ease-in-out infinite; }       /* 咳嗽时仍握杆按孔 */
+  .state-miss .fingers-l { animation: fingerBounce .45s ease-in-out infinite; animation-delay: .12s; }
+  .state-miss .sunglasses { transform: rotate(-16deg) translate(3px, 2px); }  /* 墨镜歪到一侧 */
+  .state-miss .eyebrow { transform: translateY(4px) rotate(5deg); }            /* 眉毛下压(尴尬) */
+
+  /* 5. 高分结算 high_score（定格最终帧） */
+  .state-high_score .sunglasses { transform: translateY(-260px); }  /* 墨镜向上移出画面 → 露出眼睛 */
+  .state-high_score .arm-free { transform: rotate(-40deg); }        /* 左手抬起擦额头汗(弧线) */
+  .state-high_score .mouth { transform: scale(1.5) translateY(-3px); } /* 灿烂微笑(变大上扬) */
+
+  /* 6. 低分结算 low_score（定格最终帧） */
+  .state-low_score .sunglasses .crack { opacity: 1; }               /* 镜片裂纹 */
+  .state-low_score .head { transform: translateY(10px) rotate(7deg); } /* 低头耸肩 */
+  .state-low_score .mouth { animation: mouthTwitch .25s linear infinite; } /* 嘴角抽搐 */
+  .state-low_score .tears { opacity: 1; }                                  /* 流泪 */
+  .state-low_score .tear { animation: tearDrop 1.1s ease-in infinite; }    /* 泪珠循环滑落 */
+  .state-low_score .tear-wrap:nth-child(2) .tear { animation-delay: .55s; } /* 错开滴落 */
+</style>
+</head>
+<body>
+  <div class="lantern left"></div>
+  <div class="lantern right"></div>
+
+  <h1>墨镜先生</h1>
+  <div class="subtitle">H5 节奏游戏角色动画系统 · 演示</div>
+
+  <div class="scene">
+    <div class="character state-idle" id="character">
+      <!-- ============ 角色 SVG（约 300x400） ============ -->
+      <svg class="char-svg" viewBox="0 0 300 400" width="300" height="400"
+           xmlns="http://www.w3.org/2000/svg" aria-label="墨镜先生">
+
+        <!-- 地面阴影 -->
+        <ellipse class="shadow" cx="150" cy="386" rx="74" ry="11" />
+
+        <!-- Perfect 铜钱（默认隐藏，仅 Perfect 状态飞出） -->
+        <g id="coins">
+          <g class="coin"><circle cx="140" cy="186" r="11"/><rect x="136" y="182" width="8" height="8"/></g>
+          <g class="coin"><circle cx="160" cy="180" r="11"/><rect x="156" y="176" width="8" height="8"/></g>
+          <g class="coin"><circle cx="150" cy="174" r="11"/><rect x="146" y="170" width="8" height="8"/></g>
+          <g class="coin"><circle cx="170" cy="190" r="11"/><rect x="166" y="186" width="8" height="8"/></g>
+          <g class="coin"><circle cx="130" cy="184" r="11"/><rect x="126" y="180" width="8" height="8"/></g>
+        </g>
+
+        <!-- 身体主分组（摇摆/咳嗽作用于此） -->
+        <g class="body" id="body">
+
+          <!-- 长褂（身体:头部 ≈ 2:1，整体加长） -->
+          <path class="gown" d="M98,160 C94,152 206,152 202,160 L210,360 Q150,376 90,360 Z" />
+          <path class="gown-seam" d="M150,162 L150,368" />
+
+          <!-- 黑布鞋 -->
+          <path class="shoe" d="M104,358 q-15,2 -17,18 q24,7 42,0 q2,-16 -25,-18 Z" />
+          <path class="shoe" d="M196,358 q15,2 17,18 q-24,7 -42,0 q-2,-16 25,-18 Z" />
+
+          <!-- 头（放大：脸半径 58，约为身体一半高） -->
+          <g class="head" id="head">
+            <rect class="neck" x="136" y="142" width="28" height="24" rx="7" />
+            <circle class="ear" cx="92" cy="94" r="9" />
+            <circle class="ear" cx="208" cy="94" r="9" />
+            <circle class="face" cx="150" cy="88" r="58" />
+
+            <!-- 脸颊（吹奏时鼓起） -->
+            <g class="cheeks">
+              <circle class="cheek" cx="118" cy="114" r="12" />
+              <circle class="cheek" cx="182" cy="114" r="12" />
+            </g>
+
+            <!-- 眼睛（被墨镜遮挡，高分时随墨镜移开而露出） -->
+            <g class="eyes">
+              <circle class="eye" cx="133" cy="82" r="7" />
+              <circle class="eye" cx="167" cy="82" r="7" />
+              <circle class="eye-shine" cx="135" cy="80" r="2.5" />
+              <circle class="eye-shine" cx="169" cy="80" r="2.5" />
+            </g>
+
+            <!-- 眉毛（Miss 时下压） -->
+            <path class="eyebrow" d="M121,70 q12,-7 24,0" />
+            <path class="eyebrow" d="M155,70 q12,-7 24,0" />
+
+            <!-- 嘴（微笑 / 大笑 / 抽搐） -->
+            <path class="mouth" id="mouth" d="M128,118 q22,18 44,0" />
+
+            <!-- 黑色小圆墨镜（镜片下移，架在眼睛下方，露出眼睛） -->
+            <g class="sunglasses" id="sunglasses">
+              <path class="temple" d="M119,96 L95,94" />
+              <path class="temple" d="M181,96 L205,94" />
+              <circle class="lens" cx="130" cy="96" r="11" />
+              <circle class="lens" cx="170" cy="96" r="11" />
+              <rect class="bridge" x="141" y="92" width="18" height="7" />
+              <!-- Perfect 白光闪烁层（贴合黑色镜片） -->
+              <g class="lens-flash">
+                <ellipse cx="130" cy="96" rx="11" ry="11" />
+                <ellipse cx="170" cy="96" rx="11" ry="11" />
+              </g>
+              <!-- 低分裂纹层（黑色镜片上的裂痕） -->
+              <g class="crack">
+                <path d="M130,85 L133,94 L127,102 L132,107" />
+                <path d="M170,85 L167,94 L173,102 L168,107" />
+                <path d="M150,83 L150,109" />
+              </g>
+            </g>
+
+            <!-- 眼泪（低分结算时从眼角滑落） -->
+            <g class="tears" id="tears">
+              <g class="tear-wrap" transform="translate(120,102)"><path class="tear" d="M0,0 C-3,4 -3,9 0,12 C3,9 3,4 0,0 Z"/></g>
+              <g class="tear-wrap" transform="translate(180,102)"><path class="tear" d="M0,0 C-3,4 -3,9 0,12 C3,9 3,4 0,0 Z"/></g>
+            </g>
+          </g>
+
+          <!-- 唢呐：木杆(带按孔) + 铜碗喇叭口 + 哨片(含在口中)，整体向右上方吹奏 -->
+          <g class="suona" id="suona">
+            <!-- 铜碗喇叭口(上沿外扩) -->
+            <polygon class="suona-bell" points="208.1,98.3 225.9,81.8 236,112 211.9,109.7" />
+            <ellipse class="suona-bell-inner" cx="231" cy="97" rx="16" ry="4.5" transform="rotate(72 231 97)" />
+            <!-- 木杆(锥形，含在口中一端为哨片) -->
+            <polygon class="suona-body" points="150,124 149,119 208.1,98.3 211.9,109.7" />
+            <!-- 按孔 -->
+            <circle class="suona-hole" cx="168" cy="118" r="2" />
+            <circle class="suona-hole" cx="180" cy="114" r="2" />
+            <circle class="suona-hole" cx="192" cy="110" r="2" />
+            <circle class="suona-hole" cx="201" cy="107" r="2" />
+            <!-- 哨片(含在口中) -->
+            <circle class="suona-reed" cx="150" cy="124" r="5" />
+          </g>
+
+          <!-- 右臂：抬起持唢呐，手握住木杆(绘制在唢呐之上，呈握持感) -->
+          <g class="arm-suona" id="armSuona">
+            <path class="arm-stroke" d="M196,160 Q205,132 195,108" />
+            <circle class="hand" cx="195" cy="108" r="10" />
+            <g class="fingers" id="fingers">
+              <circle class="hand" cx="190" cy="112" r="4" />
+              <circle class="hand" cx="195" cy="109" r="4" />
+              <circle class="hand" cx="200" cy="105" r="4" />
+            </g>
+          </g>
+
+          <!-- 左臂：从肩横过身前，与右手共同握住唢呐(绘制在最上层呈握持感)；高分时抬起擦汗 -->
+          <g class="arm-free" id="armFree">
+            <path class="arm-stroke" d="M104,162 Q150,144 165,120" />
+            <circle class="hand" cx="165" cy="120" r="10" />
+            <g class="fingers-l" id="fingersL">
+              <circle class="hand" cx="160" cy="124" r="3.5" />
+              <circle class="hand" cx="165" cy="121" r="3.5" />
+              <circle class="hand" cx="170" cy="117" r="3.5" />
+            </g>
+          </g>
+
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="status" id="status">当前状态：待机</div>
+
+  <!-- ============ 状态切换按钮 ============ -->
+  <div class="controls">
+    <button class="btn active" data-state="idle">😎 待机</button>
+    <button class="btn" data-state="playing">🎵 吹奏</button>
+    <button class="btn" data-state="perfect">✨ Perfect</button>
+    <button class="btn" data-state="miss">💨 Miss</button>
+    <button class="btn" data-state="high_score">🏆 高分结算</button>
+    <button class="btn" data-state="low_score">💔 低分结算</button>
+  </div>
+
+<script>
+  /* ============================================================
+     状态机：集中管理 6 种角色状态
+     · loop: 是否循环播放（待机/吹奏为 true）
+     · duration: 单次动画时长(ms)，到时自动切到 next
+     · next: 单次动画结束后的回归状态
+     · freeze: 定格在最终帧（高分/低分），直到手动切换
+     接入真实游戏逻辑时，只需在合适时机调用 setState('perfect')
+     等接口即可，无需改动 DOM / CSS。
+     ============================================================ */
+  const STATES = {
+    idle:       { label: '待机',       loop: true },
+    playing:    { label: '吹奏中',     loop: true },
+    perfect:    { label: 'Perfect 连击', loop: false, duration: 1500, next: 'playing' },
+    miss:       { label: 'Miss',        loop: false, duration: 2000, next: 'idle' },
+    high_score: { label: '高分结算',     loop: false, freeze: true },
+    low_score:  { label: '低分结算',     loop: false, freeze: true },
+  };
+
+  const characterEl = document.getElementById('character');
+  const statusEl    = document.getElementById('status');
+  const buttons     = document.querySelectorAll('.btn');
+  let returnTimer   = null;   // 单次动画的回归计时器
+
+  /**
+   * 切换角色状态
+   * @param {string} name 状态名（见 STATES）
+   */
+  function setState(name) {
+    const cfg = STATES[name];
+    if (!cfg) return;
+
+    // 清掉上一次的单次回归计时，避免状态互相打架
+    clearTimeout(returnTimer);
+
+    // 重置 class：移除所有 state-*，仅保留当前 state
+    characterEl.className = 'character state-' + name;
+
+    // 更新按钮高亮与状态文案
+    buttons.forEach(b => b.classList.toggle('active', b.dataset.state === name));
+    statusEl.textContent = '当前状态：' + cfg.label;
+
+    // 非循环状态：到达时长后自动回归目标状态（定格类不回归）
+    if (!cfg.loop && cfg.next) {
+      returnTimer = setTimeout(() => setState(cfg.next), cfg.duration);
+    }
+  }
+
+  // 绑定按钮点击
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => setState(btn.dataset.state));
+  });
+
+  // 页面加载默认处于「待机」状态
+  setState('idle');
+</script>
+</body>
+</html>
