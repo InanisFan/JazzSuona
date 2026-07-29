@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>吹响！小唢呐</title>
+<style>
+:root{
+  --red:#c0392b; --red-deep:#8e2418; --gold:#f5c542; --gold-soft:#f9e3a3;
+  --ink:#2b1d16; --paper:#fdf6e3; --paper2:#f7ecd0;
+  --sat: env(safe-area-inset-top,0px); --sab: env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);
+  overscroll-behavior:none;touch-action:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column}
+.screen.active{display:flex}
+
+/* ---------- 通用 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 28px;border:none;border-radius:999px;font-size:17px;font-weight:700;
+  background:linear-gradient(180deg,#d94a35,var(--red));color:#fff;
+  box-shadow:0 4px 0 var(--red-deep),0 8px 16px rgba(192,57,43,.3);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-deep)}
+.btn.ghost{background:transparent;color:var(--red);box-shadow:none;border:2px solid var(--red)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;background:var(--gold-soft);color:#7a5a12}
+
+/* ---------- 游戏内跳过前奏按钮 ---------- */
+#btn-skip-intro{position:absolute;left:50%;top:calc(var(--sat) + 54px);
+  transform:translateX(-50%) scale(1);
+  padding:11px 22px;border:none;border-radius:999px;
+  font-size:15px;font-weight:800;letter-spacing:1px;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,#e0533c,var(--red));
+  box-shadow:0 4px 0 var(--red-deep),0 8px 18px rgba(192,57,43,.45);
+  display:none;z-index:30;animation:pulse 1.1s ease-in-out infinite}
+#btn-skip-intro.show{display:block}
+#btn-skip-intro:active{transform:translateX(-50%) translateY(3px);box-shadow:0 1px 0 var(--red-deep)}
+@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.07)}}
+#skip-toast{position:absolute;left:50%;top:calc(var(--sat) + 100px);transform:translateX(-50%);
+  padding:10px 20px;border-radius:999px;font-size:15px;font-weight:800;color:#fff;
+  background:rgba(43,29,22,.82);box-shadow:0 4px 14px rgba(0,0,0,.35);
+  opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
+#skip-toast.show{opacity:1}
+
+/* ---------- 选歌 ---------- */
+#screen-select{background:
+  radial-gradient(circle at 85% 12%, rgba(245,197,66,.35), transparent 40%),
+  radial-gradient(circle at 10% 90%, rgba(192,57,43,.12), transparent 45%), var(--paper)}
+.sel-head{padding:calc(var(--sat) + 26px) 24px 10px;text-align:center}
+.sel-head h1{font-size:34px;letter-spacing:4px;color:var(--red);
+  text-shadow:2px 2px 0 var(--gold-soft)}
+.sel-head p{margin-top:6px;font-size:13px;opacity:.65}
+.song-list{flex:1;overflow-y:auto;padding:12px 20px calc(var(--sab) + 110px);touch-action:pan-y}
+.song-card{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;
+  padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(43,29,22,.08);
+  border:2px solid transparent;position:relative}
+.song-card:active{border-color:var(--gold)}
+.song-card .disc{width:48px;height:48px;border-radius:50%;flex:none;
+  background:radial-gradient(circle,var(--gold) 18%,var(--ink) 19% 60%,var(--red) 61%);
+  display:flex;align-items:center;justify-content:center;font-size:20px}
+.song-card .info{flex:1;min-width:0}
+.song-card .info b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-card .info span{font-size:12px;opacity:.55}
+.song-card .del{flex:none;width:34px;height:34px;border-radius:50%;border:none;background:#f3e8d8;color:#a06;
+  font-size:15px;color:#b3543f}
+.empty-hint{text-align:center;padding:50px 30px;opacity:.55;font-size:14px;line-height:2}
+.import-bar{position:fixed;left:0;right:0;bottom:0;padding:14px 24px calc(var(--sab) + 18px);
+  background:linear-gradient(180deg,transparent,var(--paper) 40%);display:flex;justify-content:center}
+#file-input{display:none}
+.tune-panel{margin:4px 20px 12px;padding:14px;border:2px solid #eadfc8;border-radius:16px;background:rgba(255,255,255,.72);box-shadow:0 2px 10px rgba(43,29,22,.06)}
+.tune-panel h3{font-size:16px;color:var(--red);margin-bottom:4px}.tune-panel p{font-size:12px;opacity:.62;line-height:1.5;margin-bottom:10px}
+.tune-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tune-field label{display:block;font-size:11px;font-weight:800;color:#7a5a12;margin-bottom:3px}
+.tune-field input{width:100%;padding:9px 10px;border:1.5px solid #eadfc8;border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:700}
+.tune-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.tune-actions .btn{padding:10px 15px;font-size:13px}.tune-status{font-size:12px;opacity:.7;margin-top:8px;min-height:18px}
+@media(max-width:430px){.tune-grid{grid-template-columns:1fr}.tune-panel{margin-left:14px;margin-right:14px}}
+
+/* ---------- 加载 ---------- */
+#screen-loading{background:var(--paper);align-items:center;justify-content:center;gap:26px;padding:40px}
+.loader-suona{font-size:64px;animation:bounce 1s infinite ease-in-out}
+@keyframes bounce{50%{transform:translateY(-12px) rotate(-8deg)}}
+.stage-list{width:min(340px,86vw)}
+.stage-item{display:flex;align-items:center;gap:10px;padding:9px 4px;font-size:14px;opacity:.4;transition:.3s}
+.stage-item.on{opacity:1;font-weight:700;color:var(--red)}
+.stage-item.done{opacity:.8;color:#3c7a3c}
+.stage-item .dot{width:10px;height:10px;border-radius:50%;background:#ccc;flex:none}
+.stage-item.on .dot{background:var(--red);animation:blink .8s infinite}
+.stage-item.done .dot{background:#3c7a3c}
+@keyframes blink{50%{opacity:.3}}
+.prog-wrap{width:min(340px,86vw);height:14px;border-radius:999px;background:#eadfc8;overflow:hidden}
+.prog-bar{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .4s}
+#loading-msg{font-size:13px;opacity:.7;min-height:18px}
+
+/* ---------- 演奏 ---------- */
+#screen-play{background:#1b0f0a}
+#game-canvas{position:absolute;inset:0;width:100%;height:100%}
+#hud{position:absolute;top:calc(var(--sat) + 8px);left:0;right:0;display:flex;
+  justify-content:space-between;align-items:flex-start;padding:0 14px;pointer-events:none;color:#fff}
+#hud .score{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+#hud .song-title{font-size:12px;opacity:.75;max-width:40vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btn-quit{position:absolute;top:calc(var(--sat) + 6px);right:10px;width:38px;height:38px;border-radius:50%;
+  border:none;background:rgba(255,255,255,.15);color:#fff;font-size:16px;z-index:5}
+#combo-box{position:absolute;top:22%;left:50%;transform:translateX(-50%);text-align:center;
+  pointer-events:none;opacity:0;transition:opacity .2s}
+#combo-box.show{opacity:1}
+#combo-num{font-size:52px;font-weight:900;color:var(--gold);text-shadow:0 0 18px rgba(245,197,66,.6),0 3px 0 #7a5a12}
+#combo-box small{color:#fff;opacity:.8;letter-spacing:4px}
+#judge-pop{position:absolute;top:38%;left:50%;transform:translateX(-50%);font-size:30px;font-weight:900;
+  pointer-events:none;opacity:0}
+#judge-pop.anim{animation:pop .5s ease-out}
+@keyframes pop{0%{opacity:0;transform:translateX(-50%) scale(.4)}25%{opacity:1;transform:translateX(-50%) scale(1.2)}60%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1)}}
+
+/* ---------- 结算 ---------- */
+#screen-result{background:
+  radial-gradient(circle at 50% 0%, rgba(245,197,66,.4), transparent 55%), var(--paper);
+  align-items:center;justify-content:center;gap:14px;padding:30px}
+#result-rank{font-size:110px;font-weight:900;line-height:1;
+  background:linear-gradient(180deg,var(--gold),#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 rgba(122,90,18,.4));animation:rankIn .6s cubic-bezier(.2,2,.4,1)}
+@keyframes rankIn{0%{transform:scale(3);opacity:0}100%{transform:scale(1);opacity:1}}
+#result-title{font-size:16px;opacity:.7}
+#result-score{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(360px,88vw);margin-top:6px}
+.result-cell{background:#fff;border-radius:14px;padding:10px 4px;text-align:center;box-shadow:0 2px 8px rgba(43,29,22,.08)}
+.result-cell b{display:block;font-size:20px}
+.result-cell span{font-size:11px;opacity:.6}
+.result-btns{display:flex;gap:14px;margin-top:20px}
+</style>
+</head>
+<body>
+
+<!-- ============ 选歌 ============ -->
+<div id="screen-select" class="screen active">
+  <div class="sel-head">
+    <h1>吹响！小唢呐</h1>
+    <p>导入歌曲 · 自动生成唢呐谱面 · 滑动吹奏</p>
+  </div>
+  <div id="song-list" class="song-list"></div>
+  <div class="tune-panel" id="tune-panel">
+    <h3>谱面调参</h3>
+    <p>调完点「保存参数」，再点「重生成曲库」。数值越小/大可实时控制 hold/tap 比例和单位时间密度。</p>
+    <div class="tune-grid">
+      <div class="tune-field"><label>hold阈值(s)</label><input id="tune-holdThreshold" type="number" step="0.05"></div>
+      <div class="tune-field"><label>最长滑条(s)</label><input id="tune-maxVisualHold" type="number" step="0.05"></div>
+      <div class="tune-field"><label>每10秒最多</label><input id="tune-maxPer10s" type="number" step="1"></div>
+      <div class="tune-field"><label>合并最长(s)</label><input id="tune-maxMergeDur" type="number" step="0.05"></div>
+      <div class="tune-field"><label>切分音差(半音)</label><input id="tune-pitchSplitSemitones" type="number" step="0.05"></div>
+      <div class="tune-field"><label>hold律动阈值</label><input id="tune-holdPitchSpan" type="number" step="0.05"></div>
+      <div class="tune-field"><label>平直hold最短(s)</label><input id="tune-flatHoldMinDur" type="number" step="0.05"></div>
+      <div class="tune-field"><label>短块间隔(s)</label><input id="tune-blockGap" type="number" step="0.005"></div>
+      <div class="tune-field"><label>曲线幅度比例</label><input id="tune-contourAmpScale" type="number" step="0.05"></div>
+    </div>
+    <div class="tune-actions">
+      <button class="btn ghost" id="btn-tune-save">保存参数</button>
+      <button class="btn" id="btn-tune-reprocess">重生成曲库</button>
+    </div>
+    <div class="tune-status" id="tune-status"></div>
+  </div>
+  <div class="import-bar">
+    <button class="btn" id="btn-import">📯 导入本地歌曲</button>
+    <input type="file" id="file-input" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac">
+  </div>
+</div>
+
+<!-- ============ 加载 ============ -->
+<div id="screen-loading" class="screen">
+  <div class="loader-suona">📯</div>
+  <div class="stage-list">
+    <div class="stage-item" data-stage="upload"><i class="dot"></i>上传音频</div>
+    <div class="stage-item" data-stage="separate"><i class="dot"></i>音源分离 · 提取人声</div>
+    <div class="stage-item" data-stage="pitch"><i class="dot"></i>基频追踪 · 旋律转音高</div>
+    <div class="stage-item" data-stage="notes"><i class="dot"></i>音符分割 · 节奏量化</div>
+    <div class="stage-item" data-stage="done"><i class="dot"></i>生成谱面 · 准备开吹</div>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+  <div id="loading-msg">正在准备…</div>
+</div>
+
+<!-- ============ 演奏 ============ -->
+<div id="screen-play" class="screen">
+  <canvas id="game-canvas"></canvas>
+  <div id="hud">
+    <div>
+      <div class="score" id="hud-score">0</div>
+      <div class="song-title" id="hud-title"></div>
+    </div>
+  </div>
+  <button id="btn-quit">✕</button>
+  <button id="btn-skip-intro">⏩ 跳过前奏</button>
+  <div id="skip-toast">已跳过前奏 · 直接开吹 📯</div>
+  <div id="combo-box"><div id="combo-num">0</div><small>COMBO</small></div>
+  <div id="judge-pop"></div>
+</div>
+
+<!-- ============ 结算 ============ -->
+<div id="screen-result" class="screen">
+  <div id="result-rank">S</div>
+  <div id="result-title"></div>
+  <div id="result-score">0</div>
+  <div class="result-grid">
+    <div class="result-cell"><b id="r-perfect" style="color:#c98a12">0</b><span>PERFECT</span></div>
+    <div class="result-cell"><b id="r-good" style="color:#3c7a3c">0</b><span>GOOD</span></div>
+    <div class="result-cell"><b id="r-miss" style="color:#b3543f">0</b><span>MISS</span></div>
+    <div class="result-cell"><b id="r-maxcombo">0</b><span>最大连击</span></div>
+  </div>
+  <div class="result-btns">
+    <button class="btn ghost" id="btn-back">返回选歌</button>
+    <button class="btn" id="btn-retry">再吹一次</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================================================================
+ *  吹响！小唢呐 — HTML5 手机音游
+ *  左侧滑动区: 手指Y=音高, 按住=吹奏, 抬起=停止
+ * ================================================================ */
+/* API 地址自动检测：
+ * 1. 通过 HTTP(S) 访问时直接用当前域名
+ * 2. 通过 file:// 打开本地文件时，尝试连接 localhost:8787
+ * 3. 均失败时弹出提示引导用户通过 HTTP 服务访问
+ */
+let _apiBase = "";
+async function detectAPI(){
+  // 已通过 HTTP 访问
+  if(location.protocol==="http:"||location.protocol==="https:"){
+    _apiBase = location.origin.replace(/\/$/,""); return true;
+  }
+  // file:// 协议：依次尝试常见地址
+  const candidates = [
+    "http://localhost:8787",
+    "http://127.0.0.1:8787",
+    "http://"+(location.hostname||"localhost")+":8787"
+  ];
+  for(const url of candidates){
+    try{
+      const r = await fetch(url+"/api/songs",{method:"GET",signal:AbortSignal.timeout(2000)});
+      if(r.ok){ _apiBase = url; return true; }
+    }catch(e){}
+  }
+  return false;
+}
+const $ = s => document.querySelector(s);
+const screens = { select:$("#screen-select"), loading:$("#screen-loading"),
+                  play:$("#screen-play"), result:$("#screen-result") };
+function showScreen(name){
+  Object.values(screens).forEach(el=>el.classList.remove("active"));
+  screens[name].classList.add("active");
+}
+
+/* ---------------- 选歌 ---------------- */
+async function refreshSongs(){
+  const list = $("#song-list");
+  if(!_apiBase){
+    list.innerHTML = `<div class="empty-hint">⚠️ 请通过 HTTP 服务访问本游戏<br><br>请在终端执行：<br><code style="background:#eee;padding:2px 6px;border-radius:4px">cd suona-game && ./start.sh</code><br><br>然后浏览器打开：<br><a id="api-link" href="http://localhost:8787" style="color:var(--red);font-weight:bold">http://localhost:8787</a></div>`;
+    return;
+  }
+  try{
+    const songs = await (await fetch(_apiBase+"/api/songs")).json();
+    if(!songs.length){
+      list.innerHTML = `<div class="empty-hint">曲库空空如也～<br>点下方按钮导入一首歌，<br>让先生给你吹出个谱面来。</div>`;
+      return;
+    }
+    list.innerHTML = songs.map(s=>`
+      <div class="song-card" data-id="${s.cache_id}">
+        <div class="disc">📯</div>
+        <div class="info">
+          <b>${escapeHtml(s.title)}</b>
+          <span>BPM ${Math.round(s.bpm)} · ${fmtTime(s.duration)} · ${s.noteCount} 音符</span>
+        </div>
+        <button class="del" data-del="${s.cache_id}">🗑</button>
+      </div>`).join("");
+  }catch(e){
+    list.innerHTML = `<div class="empty-hint">⚠️ 连不上预处理服务<br>请确认电脑上的服务已启动，<br>且手机与电脑在同一 WiFi。</div>`;
+  }
+}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function fmtTime(sec){const m=Math.floor(sec/60),s=Math.round(sec%60);return `${m}:${String(s).padStart(2,"0")}`}
+
+const TUNE_KEYS = ["holdThreshold","maxVisualHold","maxPer10s","maxMergeDur","pitchSplitSemitones","holdPitchSpan","flatHoldMinDur","blockGap","contourAmpScale"];
+function tuneInputId(k){ return "#tune-"+k; }
+async function loadTuning(){
+  if(!_apiBase) return;
+  try{
+    const cfg = await (await fetch(_apiBase+"/api/tuning")).json();
+    for(const k of TUNE_KEYS){
+      const el = $(tuneInputId(k));
+      if(el && cfg[k]!==undefined) el.value = Number(cfg[k]).toFixed(k==="maxPer10s"?0:3).replace(/\.0+$/,"").replace(/(\.\d*?)0+$/,"$1");
+    }
+  }catch(e){ $("#tune-status").textContent = "参数读取失败"; }
+}
+function collectTuning(){
+  const data = {};
+  for(const k of TUNE_KEYS){
+    const el = $(tuneInputId(k));
+    if(el && el.value!=="") data[k] = Number(el.value);
+  }
+  return data;
+}
+async function saveTuning(){
+  const st = $("#tune-status");
+  st.textContent = "保存参数中…";
+  const cfg = await (await fetch(_apiBase+"/api/tuning",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(collectTuning())})).json();
+  st.textContent = `已保存：hold≥${cfg.holdThreshold}s，最长滑条≤${cfg.maxVisualHold}s，每10秒≤${cfg.maxPer10s}`;
+  await loadTuning();
+}
+async function reprocessWithTuning(){
+  await saveTuning();
+  const st = $("#tune-status");
+  st.textContent = "已保存，开始重生成曲库…";
+  const {job_id} = await (await fetch(_apiBase+"/api/reprocess",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})).json();
+  showScreen("loading");
+  pollJob(job_id, {backToSelect:true});
+}
+$("#btn-tune-save").addEventListener("click",()=>saveTuning().catch(e=>$("#tune-status").textContent="保存失败："+e.message));
+$("#btn-tune-reprocess").addEventListener("click",()=>reprocessWithTuning().catch(e=>$("#tune-status").textContent="重生成失败："+e.message));
+
+$("#song-list").addEventListener("click", async e=>{
+  const del = e.target.closest("[data-del]");
+  if(del){
+    if(confirm("删除这首歌和它的谱面？")){
+      await fetch(`${_apiBase}/api/song/${del.dataset.del}`,{method:"DELETE"});
+      refreshSongs();
+    }
+    return;
+  }
+  const card = e.target.closest(".song-card");
+  if(card) startGame(card.dataset.id);
+});
+
+/* ---------------- 导入 & 预处理进度 ---------------- */
+$("#btn-import").addEventListener("click",()=>$("#file-input").click());
+$("#file-input").addEventListener("change", async e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  e.target.value = "";
+  showScreen("loading");
+  setStage("upload",0.02,"上传中…");
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("title", file.name.replace(/\.[^.]+$/,""));
+  try{
+    const {job_id} = await (await fetch(_apiBase+"/api/upload",{method:"POST",body:fd})).json();
+    pollJob(job_id);
+  }catch(err){
+    const msg = !_apiBase
+      ? "未连接到预处理服务，请通过 http://localhost:8787 访问（不能直接打开本地文件）"
+      : err.message;
+    alert("上传失败："+msg);
+    showScreen("select");
+  }
+});
+
+const STAGE_ORDER = ["upload","separate","pitch","notes","done"];
+const STAGE_BASE  = {upload:0, separate:5, pitch:55, notes:80, done:98};
+function setStage(stage, prog, msg){
+  const idx = STAGE_ORDER.indexOf(stage);
+  document.querySelectorAll(".stage-item").forEach(el=>{
+    const i = STAGE_ORDER.indexOf(el.dataset.stage);
+    el.classList.toggle("done", i<idx);
+    el.classList.toggle("on", i===idx);
+  });
+  const span = (STAGE_BASE[STAGE_ORDER[idx+1]] ?? 100) - STAGE_BASE[stage];
+  $("#prog-bar").style.width = Math.min(100, STAGE_BASE[stage]+span*prog) + "%";
+  if(msg) $("#loading-msg").textContent = msg;
+}
+async function pollJob(jobId, opts={}){
+  setStage("separate",0,"处理已开始…");
+  const timer = setInterval(async ()=>{
+    try{
+      const j = await (await fetch(`${_apiBase}/api/job/${jobId}`)).json();
+      if(j.error){ clearInterval(timer); alert("处理失败："+j.error); showScreen("select"); return; }
+      setStage(j.stage==="queued"?"upload":j.stage, j.progress||0, j.msg);
+      if(j.done){
+        clearInterval(timer);
+        setStage("done",1,"完成！");
+        if(j.cache_id && !opts.backToSelect){
+          setTimeout(()=>startGame(j.cache_id), 500);
+        }else{
+          setTimeout(()=>{ showScreen("select"); refreshSongs(); loadTuning(); $("#tune-status").textContent="重生成完成，可以选歌试玩"; }, 500);
+        }
+      }
+    }catch(e){ /* 网络抖动，继续轮询 */ }
+  }, 700);
+}
+
+/* ================================================================
+ *  游 戏 本 体
+ * ================================================================ */
+const canvas = $("#game-canvas");
+const ctx = canvas.getContext("2d");
+let DPR = Math.min(2, window.devicePixelRatio||1);
+let W=0, H=0;
+function resize(){
+  DPR = Math.min(2, window.devicePixelRatio||1);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.style.width = W + "px";
+  canvas.style.height = H + "px";
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener("resize", resize);
+
+/* 判定参数 */
+const PERFECT_T = 0.09, GOOD_T = 0.18;       // 秒
+const PERFECT_Y = 0.10, GOOD_Y = 0.22;       // 归一化音高距离
+const SCROLL_TIME = 2.2;                     // 音符从右边缘到判定线秒数
+const SKIP_WINDOW = 10;                       // 开局前 N 秒显示「跳过前奏」按钮
+const SKIP_MIN = 3;                           // 前奏短于此值则无需显示按钮
+const BASE_SCORE = 1000;
+
+const G = {   // 游戏运行时状态
+  chart:null, audio:null, cacheId:null, title:"",
+  notes:[], startTime:0, playing:false, over:false,
+  skipped:false, skipTarget:0, skipBtnShown:false,
+  score:0, combo:0, maxCombo:0, perfect:0, good:0, miss:0,
+  touch:{down:false, y:0.5, id:null},
+  raf:0, judgeX:0, padTop:0, playH:0, zoneW:0,
+  particles:[], puff:0,
+};
+
+/* -------- 唢呐音色合成（触摸反馈） -------- */
+let AC=null, synth=null, suonaBus=null;
+const SUONA_MASTER_GAIN = 1.8;   // 唢呐整体增益（加强，配合限制器防削波）
+function initAudioCtx(){
+  if(!AC){
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    // 公共唢呐总线：限制器 + 主增益，提升响度同时避免削波破音
+    const comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -12;
+    comp.knee.value = 8;
+    comp.ratio.value = 12;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.14;
+    const master = AC.createGain();
+    master.gain.value = SUONA_MASTER_GAIN;
+    comp.connect(master); master.connect(AC.destination);
+    suonaBus = comp;
+  }
+  if(AC.state==="suspended") AC.resume();
+}
+function suonaOn(freq){
+  if(!AC) return;
+  suonaOff();
+  const t = AC.currentTime;
+  const osc = AC.createOscillator();  osc.type="sawtooth";
+  const osc2 = AC.createOscillator(); osc2.type="square";
+  osc.frequency.value = freq; osc2.frequency.value = freq*2.001;
+  const vib = AC.createOscillator(); vib.frequency.value=5.5;
+  const vibGain = AC.createGain(); vibGain.gain.value = freq*0.012;
+  vib.connect(vibGain); vibGain.connect(osc.frequency);
+  const filt = AC.createBiquadFilter(); filt.type="bandpass";
+  filt.frequency.value = Math.min(4000, freq*3.2); filt.Q.value = 1.6;
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.16,t+0.03);
+  const g2 = AC.createGain(); g2.gain.value = 0.4;
+  osc.connect(filt); osc2.connect(g2); g2.connect(filt);
+  filt.connect(g); g.connect(suonaBus);
+  osc.start(t); osc2.start(t); vib.start(t);
+  synth = {osc,osc2,vib,g};
+}
+function suonaGlide(freq){
+  if(synth){
+    const t=AC.currentTime;
+    synth.osc.frequency.linearRampToValueAtTime(freq,t+0.04);
+    synth.osc2.frequency.linearRampToValueAtTime(freq*2.001,t+0.04);
+  }
+}
+function suonaOff(){
+  if(synth){
+    const t=AC.currentTime;
+    try{
+      synth.g.gain.setTargetAtTime(0.0001,t,0.03);
+      synth.osc.stop(t+0.15); synth.osc2.stop(t+0.15); synth.vib.stop(t+0.15);
+    }catch(e){}
+    synth=null;
+  }
+}
+function yToFreq(yNorm){ // yNorm: 0=底部低音 1=顶部高音
+  const pr = G.chart.pitchRange;
+  const midi = pr.low + yNorm*(pr.high-pr.low);
+  return 440*Math.pow(2,(midi-69)/12);
+}
+/* 音符在游戏时刻 t 应有的归一化音高：长条若有音高折线(curve)，按曲线插值；
+   否则取固定 y。手指沿这条线滑动即可奏出歌曲调子。 */
+function noteYatT(n, t){
+  if(n.curve && n.curve.length>=2){
+    const local = t - n.time;
+    const c = n.curve;
+    if(local <= c[0].dt) return c[0].y;
+    if(local >= c[c.length-1].dt) return c[c.length-1].y;
+    for(let i=1;i<c.length;i++){
+      if(local <= c[i].dt){
+        const a=c[i-1], b=c[i];
+        const f=(local-a.dt)/Math.max(1e-4,(b.dt-a.dt));
+        return a.y + (b.y-a.y)*f;
+      }
+    }
+  }
+  return n.y;
+}
+function noteFreqAtT(n, t){
+  if(n.curve && n.curve.length>=2 && n.curve[0].freq){
+    const local = t - n.time;
+    const c = n.curve;
+    if(local <= c[0].dt) return c[0].freq;
+    if(local >= c[c.length-1].dt) return c[c.length-1].freq;
+    for(let i=1;i<c.length;i++){
+      if(local <= c[i].dt){
+        const a=c[i-1], b=c[i];
+        const f=(local-a.dt)/Math.max(1e-4,(b.dt-a.dt));
+        // 频率按对数插值，更接近音乐音高的线性滑音
+        return a.freq * Math.pow(b.freq/a.freq, f);
+      }
+    }
+  }
+  return n.freq || yToFreq(n.y);
+}
+/* 实时吹奏音高：手指接近某音符时锁定到该音符的真实频率，
+   保证唢呐吹出的音与唱腔逐音一致（这是“曲谱搭得上唱腔”的关键）。 */
+function liveFreq(){
+  const y = G.touch.y;
+  if(G.playing){
+    const t = gameTime();
+    let best=null, bestDy=GOOD_Y*1.6;
+    for(const n of G.notes){
+      if(n.state>=2) continue;
+      // 长条在其持续期间都算「附近」，便于手指沿折线滑动时持续锁定音高
+      const within = n.type==="hold"
+        ? (t>=n.time-0.28 && t<=n.time+n.dur+0.28)
+        : (Math.abs(n.time - t) <= 0.28);
+      if(!within) continue;
+      const ey = noteYatT(n, t);
+      const dy = Math.abs(ey - y);
+      if(dy < bestDy){ bestDy=dy; best=n; }
+    }
+    if(best) return noteFreqAtT(best, t);
+  }
+  return yToFreq(y);
+}
+
+/* -------- 开始游戏 -------- */
+async function startGame(cacheId){
+  showScreen("loading");
+  setStage("done",0.5,"加载谱面与原曲…");
+  try{
+    const chart = await (await fetch(`${_apiBase}/api/song/${cacheId}/chart`)).json();
+    const audio = new Audio(`${_apiBase}/api/song/${cacheId}/audio`);
+    audio.preload = "auto";
+    audio.volume = 0.35;   // 背景音乐音量（降低，突出唢呐）
+    await new Promise((res,rej)=>{
+      audio.addEventListener("canplaythrough",res,{once:true});
+      audio.addEventListener("error",()=>rej(new Error("音频加载失败")),{once:true});
+      audio.load();
+      setTimeout(res, 8000); // 兜底
+    });
+    G.chart = chart; G.audio = audio; G.cacheId = cacheId; G.title = chart.title;
+    // 跳过前奏目标点：第一个人声音符前 SCROLL_TIME，保证首音符有完整滑入时间
+    // 不在开局直接跳，而是把按钮放到游戏内，让玩家在开局前 10 秒自行决定是否跳过
+    G.skipTarget = chart.notes.length
+      ? Math.max(0, chart.notes[0].time - SCROLL_TIME) : 0;
+    G.skipped = false; G.skipBtnShown = false;
+    resetRun();
+    showScreen("play");
+    resize();
+    layout();
+    initAudioCtx();
+    // 3-2-1 倒计时后播放（若在倒计时期间已点「跳过前奏」，需对齐到已 seek 的位置）
+    countdown(3, ()=>{
+      if(G.skipped){ try{ G.audio.currentTime = G.skipTarget; }catch(e){} }
+      // 用真实音频位置校准时钟：否则时钟从 0 起算而音频已跳到前奏处，判定全错位（表现为「跳过失败」）
+      G.startTime = performance.now()/1000 - G.audio.currentTime + 0.05;
+      audio.play().catch(()=>{});
+      G.playing = true;
+    });
+    cancelAnimationFrame(G.raf);
+    loop();
+  }catch(e){
+    alert(e.message||"加载失败");
+    showScreen("select");
+  }
+}
+function resetRun(){
+  // 开局载入完整谱面（跳过前奏在游戏内运行时触发）
+  G.notes = G.chart.notes.map(n=>({...n, state:0, holdGot:0, holdNeed:0, grade:null}));
+  // state: 0未判 1按中(hold) 2完成 3miss
+  G.score=0; G.combo=0; G.maxCombo=0; G.perfect=0; G.good=0; G.miss=0;
+  G.playing=false; G.over=false; G.particles=[]; G.puff=0;
+  G.touch={down:false,y:0.5,id:null};
+  $("#hud-score").textContent="0";
+  $("#hud-title").textContent=G.title;
+  updateCombo();
+}
+function applySkip(){
+  if(G.skipped || !G.audio || G.skipTarget <= 0) return;
+  G.skipped = true;
+  try{ G.audio.currentTime = G.skipTarget; }catch(e){}
+  // 重基时钟：使 gameTime() 与 audio.currentTime 始终相等
+  G.startTime = performance.now()/1000 - G.audio.currentTime;
+  // 丢弃跳过点之前的音符（不计入漏击），只玩人声部分
+  G.notes = G.chart.notes
+    .filter(n => n.time >= G.skipTarget - 0.001)
+    .map(n=>({...n, state:0, holdGot:0, holdNeed:0, grade:null}));
+  hideSkipBtn();
+  const toast = document.getElementById("skip-toast");
+  toast.classList.add("show");
+  clearTimeout(G._toastT);
+  G._toastT = setTimeout(()=>toast.classList.remove("show"), 1600);
+}
+function showSkipBtn(){
+  if(G.skipBtnShown) return;
+  G.skipBtnShown = true;
+  document.getElementById("btn-skip-intro").classList.add("show");
+}
+function hideSkipBtn(){
+  if(!G.skipBtnShown) return;
+  G.skipBtnShown = false;
+  document.getElementById("btn-skip-intro").classList.remove("show");
+}
+let cdVal=0, cdCb=null, cdTimer=0;
+function countdown(n, cb){
+  cdVal=n; cdCb=cb;
+  clearInterval(cdTimer);
+  cdTimer = setInterval(()=>{
+    cdVal--;
+    if(cdVal<=0){ clearInterval(cdTimer); cdCb&&cdCb(); cdVal=0; }
+  },1000);
+}
+
+function layout(){
+  G.zoneW  = Math.max(90, W*0.26);          // 左侧触摸区宽
+  G.judgeX = G.zoneW;                        // 判定线
+  G.padTop = Math.max(70, H*0.14);
+  G.playH  = H - G.padTop - Math.max(90, H*0.16);
+}
+const noteScreenY = n => G.padTop + (1-n.y)*G.playH;
+const yPxToNorm = py => Math.min(1,Math.max(0, 1-(py-G.padTop)/G.playH ));
+
+/* -------- 触摸 -------- */
+canvas.addEventListener("touchstart", e=>{
+  e.preventDefault(); initAudioCtx();
+  for(const t of e.changedTouches){
+    if(t.clientX <= G.zoneW*1.35 && G.touch.id===null){
+      G.touch.id=t.identifier; G.touch.down=true;
+      G.touch.y = yPxToNorm(t.clientY);
+      if(G.chart) suonaOn(liveFreq());
+    }
+  }
+},{passive:false});
+canvas.addEventListener("touchmove", e=>{
+  e.preventDefault();
+  for(const t of e.changedTouches){
+    if(t.identifier===G.touch.id){
+      G.touch.y = yPxToNorm(t.clientY);
+      suonaGlide(liveFreq());
+    }
+  }
+},{passive:false});
+function touchEnd(e){
+  e.preventDefault();
+  for(const t of e.changedTouches){
+    if(t.identifier===G.touch.id){
+      G.touch.id=null; G.touch.down=false; suonaOff();
+    }
+  }
+}
+canvas.addEventListener("touchend",touchEnd,{passive:false});
+canvas.addEventListener("touchcancel",touchEnd,{passive:false});
+/* 桌面调试: 鼠标 */
+canvas.addEventListener("mousedown",e=>{initAudioCtx();
+  if(e.clientX<=G.zoneW*1.35){G.touch.down=true;G.touch.y=yPxToNorm(e.clientY);G.touch.id=1;
+  if(G.chart) suonaOn(liveFreq());}});
+canvas.addEventListener("mousemove",e=>{if(G.touch.down){G.touch.y=yPxToNorm(e.clientY);suonaGlide(liveFreq());}});
+window.addEventListener("mouseup",()=>{if(G.touch.id===1){G.touch.down=false;G.touch.id=null;suonaOff();}});
+
+/* -------- 判定 -------- */
+function gameTime(){ return performance.now()/1000 - G.startTime; }
+function judge(){
+  if(!G.playing) return;
+  const t = gameTime();
+  for(const n of G.notes){
+    if(n.state>=2) continue;
+    const dt = t - n.time;
+
+    if(n.state===0){
+      if(dt > GOOD_T){ setMiss(n); continue; }          // 过线未接
+      if(G.touch.down && Math.abs(dt)<=GOOD_T){
+        const ey = noteYatT(n, t);
+        const dy = Math.abs(G.touch.y - ey);
+        if(dy<=GOOD_Y){
+          const isPerfect = Math.abs(dt)<=PERFECT_T && dy<=PERFECT_Y;
+          if(n.type==="tap"){
+            finishNote(n, isPerfect?"perfect":"good");
+          }else{
+            n.state=1; n.gradeStart = isPerfect?"perfect":"good";
+            n.holdNeed = Math.max(1, Math.round(n.dur*60));
+            n.holdGot = 0;
+          }
+        }
+      }
+    }
+    else if(n.state===1){ // hold 按住中（沿音高折线跟随）
+      const end = n.time + n.dur;
+      const ey = noteYatT(n, t);
+      const active = G.touch.down && Math.abs(G.touch.y - ey)<=GOOD_Y*1.2;
+      if(active) n.holdGot++;
+      if(t>=end){
+        const ratio = n.holdGot / Math.max(1,n.holdNeed);
+        if(ratio>=0.8 && n.gradeStart==="perfect") finishNote(n,"perfect");
+        else if(ratio>=0.5) finishNote(n,"good");
+        else setMiss(n);
+      } else if(!active && t > n.time + 0.25 && n.holdGot/Math.max(1,n.holdNeed) < 0.05 ){
+        // 起手后完全脱手且几乎没按到
+        setMiss(n);
+      }
+    }
+  }
+  // 结束检测
+  if(!G.over){
+    const allDone = G.notes.every(n=>n.state>=2);
+    const audioEnd = G.audio && (G.audio.ended || (G.chart.duration && t>G.chart.duration+1.5));
+    if(allDone || audioEnd) endGame();
+  }
+}
+function finishNote(n, grade){
+  n.state=2; n.grade=grade;
+  if(grade==="perfect"){G.perfect++;}else{G.good++;}
+  G.combo++; G.maxCombo=Math.max(G.maxCombo,G.combo);
+  const mult = 1 + Math.min(G.combo,50)/50;            // 连击倍率最高 x2
+  G.score += Math.round(BASE_SCORE*(grade==="perfect"?1:0.6)*mult);
+  $("#hud-score").textContent = G.score.toLocaleString();
+  popJudge(grade); updateCombo(); burst(noteScreenY(n), grade);
+}
+function setMiss(n){
+  n.state=3; n.grade="miss"; G.miss++; G.combo=0;
+  popJudge("miss"); updateCombo();
+}
+function popJudge(grade){
+  const el=$("#judge-pop");
+  el.textContent = grade==="perfect"?"完美！":grade==="good"?"不错":"漏了…";
+  el.style.color = grade==="perfect"?"#f5c542":grade==="good"?"#7ec97e":"#b3543f";
+  el.classList.remove("anim"); void el.offsetWidth; el.classList.add("anim");
+}
+function updateCombo(){
+  const box=$("#combo-box");
+  $("#combo-num").textContent=G.combo;
+  box.classList.toggle("show", G.combo>=3);
+}
+function burst(y, grade){
+  const color = grade==="perfect"?"#f5c542":"#7ec97e";
+  for(let i=0;i<14;i++){
+    G.particles.push({x:G.judgeX,y,vx:(Math.random()*2-0.5)*260,vy:(Math.random()-0.5)*300,
+      life:0.6,age:0,color,r:2+Math.random()*3});
+  }
+}
+
+/* -------- 结算 -------- */
+function endGame(){
+  G.over=true; G.playing=false; suonaOff();
+  try{G.audio.pause();}catch(e){}
+  cancelAnimationFrame(G.raf);
+  const total=G.notes.length||1;
+  const acc=(G.perfect+G.good*0.6)/total;
+  const rank = acc>=0.95?"SS":acc>=0.88?"S":acc>=0.75?"A":acc>=0.6?"B":acc>=0.4?"C":"D";
+  $("#result-rank").textContent=rank;
+  $("#result-title").textContent=G.title;
+  $("#result-score").textContent=G.score.toLocaleString();
+  $("#r-perfect").textContent=G.perfect;
+  $("#r-good").textContent=G.good;
+  $("#r-miss").textContent=G.miss;
+  $("#r-maxcombo").textContent=G.maxCombo;
+  showScreen("result");
+}
+$("#btn-retry").addEventListener("click",()=>startGame(G.cacheId));
+$("#btn-back").addEventListener("click",()=>{refreshSongs();showScreen("select");});
+$("#btn-skip-intro").addEventListener("click", applySkip);
+$("#btn-quit").addEventListener("click",()=>{
+  G.playing=false;G.over=true;suonaOff();hideSkipBtn();
+  try{G.audio.pause();}catch(e){}
+  cancelAnimationFrame(G.raf);
+  refreshSongs(); showScreen("select");
+});
+
+/* -------- 渲染 -------- */
+function loop(){
+  G.raf=requestAnimationFrame(loop);
+  judge();
+  draw();
+}
+function draw(){
+  const t = G.playing? gameTime() : 0;
+  /* 游戏内「跳过前奏」按钮：开局前 N 秒、且存在可跳过前奏时显示 */
+  if(screens.play.classList.contains("active") && !G.skipped
+     && G.skipTarget > SKIP_MIN && t < Math.min(SKIP_WINDOW, G.skipTarget)){
+    showSkipBtn();
+  } else {
+    hideSkipBtn();
+  }
+  ctx.clearRect(0,0,W,H);
+
+  /* 背景 */
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#241108"); bg.addColorStop(0.6,"#33170b"); bg.addColorStop(1,"#1b0f0a");
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  // 灯笼装饰
+  drawLantern(W-40, 60+Math.sin(Date.now()/900)*4, 16);
+  drawLantern(W-90, 46+Math.cos(Date.now()/1100)*4, 11);
+
+  /* 音高辅助横线 */
+  ctx.strokeStyle="rgba(255,255,255,0.05)"; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=G.padTop+G.playH*i/4;
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+  }
+
+  /* 左侧触摸区 */
+  const zone=ctx.createLinearGradient(0,0,G.zoneW,0);
+  zone.addColorStop(0,"rgba(192,57,43,0.28)");zone.addColorStop(1,"rgba(192,57,43,0.05)");
+  ctx.fillStyle=zone;ctx.fillRect(0,0,G.zoneW,H);
+
+  /* 判定线 */
+  ctx.strokeStyle="rgba(245,197,66,0.9)";ctx.lineWidth=3;
+  ctx.shadowColor="#f5c542";ctx.shadowBlur=12;
+  ctx.beginPath();ctx.moveTo(G.judgeX,G.padTop-14);ctx.lineTo(G.judgeX,G.padTop+G.playH+14);ctx.stroke();
+  ctx.shadowBlur=0;
+
+  /* 音符 */
+  if(G.chart){
+    const speed=(W-G.judgeX)/SCROLL_TIME;
+    for(const n of G.notes){
+      if(n.state===3) continue;
+      const x = G.judgeX + (n.time-t)*speed;
+      const y = noteScreenY(n);
+      if(n.type==="hold"){
+        drawHold(n, t, speed);
+      }else{
+        if(n.state===2) continue;
+        if(x<-30||x>W+30) continue;
+        ctx.fillStyle="#fff8e0";
+        ctx.shadowColor="#f5c542";ctx.shadowBlur=10;
+        ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();
+        ctx.shadowBlur=0;
+        ctx.fillStyle="var(--red)";
+        ctx.fillStyle="#c0392b";
+        ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();
+      }
+    }
+  }
+
+  /* 手指气流指示 */
+  if(G.touch.down){
+    const fy=G.padTop+(1-G.touch.y)*G.playH;
+    ctx.fillStyle="rgba(245,197,66,0.25)";
+    ctx.beginPath();ctx.arc(G.judgeX,fy,26+Math.sin(Date.now()/80)*4,0,7);ctx.fill();
+    ctx.fillStyle="#f5c542";
+    ctx.beginPath();ctx.arc(G.judgeX,fy,10,0,7);ctx.fill();
+    G.puff=Math.min(1,G.puff+0.15);
+  } else G.puff=Math.max(0,G.puff-0.1);
+
+  /* 粒子 */
+  for(let i=G.particles.length-1;i>=0;i--){
+    const p=G.particles[i];
+    p.age+=1/60;
+    if(p.age>p.life){G.particles.splice(i,1);continue;}
+    p.x+=p.vx/60;p.y+=p.vy/60;p.vy+=300/60;
+    ctx.globalAlpha=1-p.age/p.life;
+    ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  /* 角色: 圆墨镜长褂先生 */
+  drawMaster();
+
+  /* 倒计时 */
+  if(cdVal>0){
+    ctx.fillStyle="rgba(0,0,0,0.45)";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#f5c542";ctx.font="900 90px sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(cdVal,W/2,H/2);
+    ctx.font="16px sans-serif";ctx.fillStyle="#fff";
+    ctx.fillText(G.skipped ? "已跳过前奏 · 左侧滑动对准音符吹奏"
+                                : "左侧上下滑动 · 对准音符吹奏", W/2, H/2+70);
+  }
+}
+/* 折线裁剪：只保留 x>=clipX 的部分（判定线右侧=未判定），
+   跨过判定线的线段在 x=clipX 处插值一个端点，左侧（已判定）自动不画 */
+function clipPolylineLeft(pts, clipX){
+  const out=[];
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i];
+    if(p.x>=clipX){
+      if(i>0){
+        const q=pts[i-1];
+        if(q.x<clipX){ // 本段跨越判定线 → 在判定线处插值端点
+          const r=(clipX-q.x)/(p.x-q.x);
+          out.push({x:clipX, y:q.y+(p.y-q.y)*r});
+        }
+      }
+      out.push(p);
+    }
+  }
+  return out.length>=2 ? out : null;
+}
+function strokePts(pts){
+  ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+  if(pts.length===2){
+    ctx.lineTo(pts[1].x,pts[1].y);
+  }else{
+    for(let i=1;i<pts.length-1;i++){
+      const midX=(pts[i].x+pts[i+1].x)/2;
+      const midY=(pts[i].y+pts[i+1].y)/2;
+      ctx.quadraticCurveTo(pts[i].x,pts[i].y,midX,midY);
+    }
+    const last=pts[pts.length-1];
+    ctx.lineTo(last.x,last.y);
+  }
+  ctx.stroke();
+}
+/* 长条沿音高曲线绘制：手指跟随这条平滑曲线即可奏出歌曲调子；
+   已越过判定线的线段自动消失，未判定的部分仍在判定线右侧 */
+function drawHold(n, t, speed){
+  const curve = (n.curve && n.curve.length>=2)
+    ? n.curve
+    : [{dt:0,y:n.y},{dt:n.dur,y:n.y}];
+  const pts0 = curve.map(p=>({
+    x: G.judgeX + (n.time + p.dt - t)*speed,
+    y: G.padTop + (1-p.y)*G.playH
+  }));
+  // 离屏剔除（整条在判定线右侧很远处或整条已在左侧远处）
+  let minx=1e9, maxx=-1e9;
+  for(const p of pts0){ if(p.x<minx)minx=p.x; if(p.x>maxx)maxx=p.x; }
+  if(maxx < G.judgeX-60 || minx > W+60) return;
+  // 只绘制判定线右侧（未判定）部分
+  const pts = clipPolylineLeft(pts0, G.judgeX);
+  if(!pts) return;
+  const done = n.state===2, holding = n.state===1;
+  const col = done ? "#7ec97e" : holding ? "#f5c542" : "rgba(245,197,66,0.85)";
+  ctx.save();
+  ctx.lineCap="round"; ctx.lineJoin="round";
+  // 外发光底
+  ctx.strokeStyle = done ? "rgba(126,201,126,0.30)" : "rgba(245,197,66,0.28)";
+  ctx.lineWidth=22; strokePts(pts);
+  // 主线
+  ctx.strokeStyle=col; ctx.lineWidth=13; strokePts(pts);
+  // 不再绘制中间折点，避免视觉上强调「折」；只保留首尾端点提示可跟随的旋律线
+  // 端点强调：头在判定线、尾在右侧
+  ctx.fillStyle = done ? "#7ec97e" : "#fff";
+  ctx.beginPath(); ctx.arc(pts[0].x,pts[0].y,11,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(pts[pts.length-1].x,pts[pts.length-1].y,11,0,7); ctx.fill();
+  ctx.restore();
+}
+function roundRect(x,y,w,h,r){
+  r=Math.min(r,h/2,w/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function drawLantern(x,y,r){
+  ctx.fillStyle="#c0392b";
+  ctx.beginPath();ctx.ellipse(x,y,r,r*1.15,0,0,7);ctx.fill();
+  ctx.fillStyle="#f5c542";
+  ctx.fillRect(x-r*0.5,y-r*1.35,r,r*0.28);
+  ctx.fillRect(x-r*0.5,y+r*1.08,r,r*0.28);
+  ctx.strokeStyle="rgba(245,197,66,0.5)";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x,y-r*1.15);ctx.lineTo(x,y+r*1.15);ctx.stroke();
+}
+/* 圆墨镜 + 长褂 + 唢呐 的先生（矢量绘制） */
+function drawMaster(){
+  const baseX = G.zoneW*0.42;
+  const baseY = H - Math.max(46, H*0.075);
+  const s = Math.max(0.8, Math.min(1.25, H/740));   // 缩放
+  const blow = G.puff;                               // 0~1 吹奏程度
+  const bob = Math.sin(Date.now()/300)*2*(G.touch.down?1.6:0.6);
+  ctx.save();
+  ctx.translate(baseX, baseY+bob);
+  ctx.scale(s,s);
+
+  /* 长褂身体 */
+  ctx.fillStyle="#3a4a6b";
+  ctx.beginPath();
+  ctx.moveTo(-34,10);
+  ctx.quadraticCurveTo(-40,-46,-16,-58);
+  ctx.lineTo(16,-58);
+  ctx.quadraticCurveTo(40,-46,34,10);
+  ctx.closePath();ctx.fill();
+  // 长褂开襟
+  ctx.strokeStyle="#22304f";ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(0,-56);ctx.quadraticCurveTo(8,-30,4,8);ctx.stroke();
+  // 盘扣
+  ctx.fillStyle="#f5c542";
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(5,-44+i*14,2.2,0,7);ctx.fill();}
+
+  /* 头 */
+  const cheek = 1 + blow*0.25;   // 腮帮鼓起
+  ctx.fillStyle="#f0c9a0";
+  ctx.beginPath();
+  ctx.ellipse(0,-78, 24*cheek, 22, 0, 0, 7);ctx.fill();
+  // 瓜皮帽
+  ctx.fillStyle="#22304f";
+  ctx.beginPath();ctx.arc(0,-86,22,Math.PI,0);ctx.fill();
+  ctx.beginPath();ctx.arc(0,-108,4,0,7);ctx.fill();
+  // 圆墨镜
+  ctx.fillStyle="#171717";
+  ctx.beginPath();ctx.arc(-10,-80,7.5,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(11,-80,7.5,0,7);ctx.fill();
+  ctx.strokeStyle="#171717";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-3,-80);ctx.lineTo(4,-80);ctx.stroke();
+  // 镜片反光
+  ctx.fillStyle="rgba(255,255,255,0.35)";
+  ctx.beginPath();ctx.arc(-12,-82,2.4,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(9,-82,2.4,0,7);ctx.fill();
+  // 八字胡
+  ctx.strokeStyle="#3a2b1d";ctx.lineWidth=2.4;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-4,-68);ctx.quadraticCurveTo(-12,-66,-16,-70);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(6,-68);ctx.quadraticCurveTo(14,-66,18,-70);ctx.stroke();
+  // 嘴(吹奏时O形)
+  ctx.fillStyle="#8e5b47";
+  ctx.beginPath();
+  if(blow>0.2) ctx.arc(2,-64,3.5+blow*1.5,0,7);
+  else ctx.ellipse(2,-64,5,1.8,0,0,7);
+  ctx.fill();
+
+  /* 唢呐（朝右上方） */
+  ctx.save();
+  ctx.translate(8,-64);
+  ctx.rotate(-0.5 - blow*0.06);
+  // 杆
+  ctx.fillStyle="#8a5a2b";
+  ctx.fillRect(0,-3,46,6);
+  // 音孔
+  ctx.fillStyle="#5d3a17";
+  for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(10+i*9,0,1.6,0,7);ctx.fill();}
+  // 喇叭碗
+  ctx.fillStyle="#f5c542";
+  ctx.beginPath();
+  ctx.moveTo(46,-4);ctx.lineTo(66,-15);ctx.quadraticCurveTo(72,0,66,15);ctx.lineTo(46,4);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#c98a12";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.ellipse(66.5,0,4,15,0,0,7);ctx.stroke();
+  // 吹奏时喇叭口音波
+  if(blow>0.3){
+    ctx.strokeStyle=`rgba(245,197,66,${0.5*blow})`;
+    for(let i=1;i<=2;i++){
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.arc(70,0,8*i+ (Date.now()/60%8),-0.7,0.7);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  /* 手 */
+  ctx.fillStyle="#f0c9a0";
+  ctx.beginPath();ctx.arc(22,-46,6,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(34,-52,6,0,7);ctx.fill();
+  ctx.restore();
+}
+
+/* -------- 初始化 -------- */
+resize(); layout();
+detectAPI().then(ok=>{
+  if(!ok){
+    // 尝试从 URL 参数读取（方便手机端指定电脑 IP）
+    const p = new URLSearchParams(location.search);
+    if(p.get("server")){ _apiBase = p.get("server"); ok=true; }
+  }
+  if(!ok) showApiHelp();
+  refreshSongs();
+  loadTuning();
+});
+function showApiHelp(){
+  const list = $("#song-list");
+  list.innerHTML = `<div class="empty-hint" style="text-align:left;padding:30px 24px;line-height:1.8">
+    <b style="font-size:16px;color:var(--red)">🔴 需要启动预处理服务</b><br><br>
+    1. 终端执行：<br>
+    <code style="background:#eee;padding:3px 8px;border-radius:4px;font-size:13px">cd ~/Desktop/Workbuddy/suona-game && ./start.sh</code><br><br>
+    2. 浏览器打开：<br>
+    <a href="http://localhost:8787" id="api-link" style="color:var(--red);font-weight:bold;font-size:15px">👉 http://localhost:8787</a><br><br>
+    <span style="opacity:.6;font-size:12px">手机游玩：把上面地址中的 localhost 换成电脑的局域网 IP</span>
+  </div>`;
+}
+// 保活绘制（选歌界面不跑 raf）
+</script>
+</body>
+</html>
