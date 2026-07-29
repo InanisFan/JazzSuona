@@ -74,8 +74,31 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
 .tune-panel h3{font-size:16px;color:var(--red);margin-bottom:4px}.tune-panel p{font-size:12px;opacity:.62;line-height:1.5;margin-bottom:10px}
 .tune-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tune-field label{display:block;font-size:11px;font-weight:800;color:#7a5a12;margin-bottom:3px}
 .tune-field input{width:100%;padding:9px 10px;border:1.5px solid #eadfc8;border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:700}
+.tune-label{display:flex!important;align-items:center;gap:5px}
+.help-tip{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;border-radius:50%;background:#c98a12;color:#fff;font-size:11px;font-weight:900;line-height:1;cursor:help;outline:none}
+.tune-help-pop{position:fixed;z-index:100;width:min(270px,calc(100vw - 24px));padding:10px 12px;border-radius:10px;background:rgba(43,29,22,.96);box-shadow:0 5px 16px rgba(43,29,22,.28);color:#fff;font-size:12px;font-weight:500;line-height:1.55;text-align:left;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .16s,transform .16s,visibility .16s}
+.tune-help-pop.show{opacity:1;visibility:visible;transform:translateY(0)}
 .tune-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.tune-actions .btn{padding:10px 15px;font-size:13px}.tune-status{font-size:12px;opacity:.7;margin-top:8px;min-height:18px}
 @media(max-width:430px){.tune-grid{grid-template-columns:1fr}.tune-panel{margin-left:14px;margin-right:14px}}
+
+/* ---------- 首页扳手按钮 ---------- */
+.wrench-btn{position:absolute;top:calc(var(--sat) + 14px);right:14px;width:44px;height:44px;border-radius:50%;
+  border:none;background:linear-gradient(180deg,#e0533c,var(--red));color:#fff;font-size:20px;z-index:20;cursor:pointer;
+  box-shadow:0 3px 0 var(--red-deep),0 6px 14px rgba(192,57,43,.35);display:flex;align-items:center;justify-content:center}
+.wrench-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red-deep)}
+
+/* ---------- 调参页（独立可滚动） ---------- */
+#screen-tune{background:
+  radial-gradient(circle at 85% 12%, rgba(245,197,66,.30), transparent 40%),
+  radial-gradient(circle at 10% 90%, rgba(192,57,43,.10), transparent 45%), var(--paper)}
+.tune-head{display:flex;align-items:center;gap:12px;padding:calc(var(--sat) + 14px) 16px 12px}
+.tune-head h2{font-size:20px;color:var(--red);letter-spacing:2px;text-shadow:1px 1px 0 var(--gold-soft)}
+.tune-scroll{flex:1;overflow-y:auto;padding:6px 16px calc(var(--sab) + 12px);touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#screen-tune .tune-panel{margin:0}
+.tune-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  padding:12px 16px calc(var(--sab) + 16px);background:linear-gradient(180deg,transparent,var(--paper) 45%)}
+.tune-foot .btn{flex:1;min-width:130px}
+.tune-foot .tune-status{flex-basis:100%;font-size:12px;opacity:.7;min-height:16px;text-align:center}
 
 /* ---------- 加载 ---------- */
 #screen-loading{background:var(--paper);align-items:center;justify-content:center;gap:26px;padding:40px}
@@ -133,34 +156,51 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--paper);
 
 <!-- ============ 选歌 ============ -->
 <div id="screen-select" class="screen active">
+  <button id="btn-tune-open" class="wrench-btn" title="谱面调参">🔧</button>
   <div class="sel-head">
     <h1>吹响！小唢呐</h1>
     <p>导入歌曲 · 自动生成唢呐谱面 · 滑动吹奏</p>
   </div>
   <div id="song-list" class="song-list"></div>
-  <div class="tune-panel" id="tune-panel">
-    <h3>谱面调参</h3>
-    <p>调完点「保存参数」，再点「重生成曲库」。数值越小/大可实时控制 hold/tap 比例和单位时间密度。</p>
-    <div class="tune-grid">
-      <div class="tune-field"><label>hold阈值(s)</label><input id="tune-holdThreshold" type="number" step="0.05"></div>
-      <div class="tune-field"><label>最长滑条(s)</label><input id="tune-maxVisualHold" type="number" step="0.05"></div>
-      <div class="tune-field"><label>每10秒最多</label><input id="tune-maxPer10s" type="number" step="1"></div>
-      <div class="tune-field"><label>合并最长(s)</label><input id="tune-maxMergeDur" type="number" step="0.05"></div>
-      <div class="tune-field"><label>切分音差(半音)</label><input id="tune-pitchSplitSemitones" type="number" step="0.05"></div>
-      <div class="tune-field"><label>hold律动阈值</label><input id="tune-holdPitchSpan" type="number" step="0.05"></div>
-      <div class="tune-field"><label>平直hold最短(s)</label><input id="tune-flatHoldMinDur" type="number" step="0.05"></div>
-      <div class="tune-field"><label>短块间隔(s)</label><input id="tune-blockGap" type="number" step="0.005"></div>
-      <div class="tune-field"><label>曲线幅度比例</label><input id="tune-contourAmpScale" type="number" step="0.05"></div>
-    </div>
-    <div class="tune-actions">
-      <button class="btn ghost" id="btn-tune-save">保存参数</button>
-      <button class="btn" id="btn-tune-reprocess">重生成曲库</button>
-    </div>
-    <div class="tune-status" id="tune-status"></div>
-  </div>
   <div class="import-bar">
     <button class="btn" id="btn-import">📯 导入本地歌曲</button>
     <input type="file" id="file-input" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac">
+  </div>
+</div>
+
+<!-- ============ 调参 ============ -->
+<div id="screen-tune" class="screen">
+  <div class="tune-head">
+    <button class="btn ghost" id="btn-tune-back">← 返回</button>
+    <h2>谱面调参</h2>
+  </div>
+  <div class="tune-scroll">
+    <div class="tune-panel">
+      <p>调完点底部「保存参数」，再点「重生成曲库」。数值控制 hold/tap 比例与单位时间密度。</p>
+      <div class="tune-grid">
+        <div class="tune-field"><label class="tune-label">hold阈值(s)<span class="help-tip" tabindex="0" data-tip="音符时长达到此值才有资格成为横条（hold），更短的一律为圆点（tap）。调大：圆点更多、横条更少；调小：横条更多。建议 0.35～0.70。">?</span></label><input id="tune-holdThreshold" type="number" step="0.05"></div>
+        <div class="tune-field"><label class="tune-label">最长滑条(s)<span class="help-tip" tabindex="0" data-tip="单条横条的最大可视时长，超出的唱腔会自动拆成多个短块。这是避免一条拖太长的硬限制。调大：旋律更连贯；调小：短碎条更多、段落感更强。建议 0.6～1.0。">?</span></label><input id="tune-maxVisualHold" type="number" step="0.05"></div>
+        <div class="tune-field"><label class="tune-label">每10秒最多<span class="help-tip" tabindex="0" data-tip="任意 10 秒窗口最多保留的音符起点数，用于均衡密度、防止局部过挤。调大：谱面更密、更难；调小：更疏、更轻松。建议 10～25；长条拆块后最终数目可能略高。">?</span></label><input id="tune-maxPer10s" type="number" step="1"></div>
+        <div class="tune-field"><label class="tune-label">合并最长(s)<span class="help-tip" tabindex="0" data-tip="合并相邻、近音唱腔片段后允许的最长总时长，用来消除 pyin 抖动与换气毛刺。调大：更易合成长条；调小：保留更多碎片与圆点。建议 1.0～1.6。">?</span></label><input id="tune-maxMergeDur" type="number" step="0.05"></div>
+        <div class="tune-field"><label class="tune-label">切分音差(半音)<span class="help-tip" tabindex="0" data-tip="旋律音高相对当前乐句的中位数跳变超过此值时，切出新音符；较小的滑音或颤音留在同一条里。调大：音符更少、更长；调小：更碎、更密。建议 0.8～2.0。">?</span></label><input id="tune-pitchSplitSemitones" type="number" step="0.05"></div>
+        <div class="tune-field"><label class="tune-label">hold律动阈值<span class="help-tip" tabindex="0" data-tip="决定有一定时长但几乎平直的音是否适合画成横条。音高曲线跨度达到此半音数时，视为有可跟随的律动。调大：平直横条更少；调小：轻微起伏也可成为横条。与“平直 hold 最短”共同判断。">?</span></label><input id="tune-holdPitchSpan" type="number" step="0.05"></div>
+        <div class="tune-field"><label class="tune-label">平直hold最短(s)<span class="help-tip" tabindex="0" data-tip="当音符够长但音高曲线很平时，至少达到此时长才保留为横条，否则降为圆点。调大：平直横条减少；调小：较短平直音也会成为横条。">?</span></label><input id="tune-flatHoldMinDur" type="number" step="0.05"></div>
+        <div class="tune-field"><label class="tune-label">短块间隔(s)<span class="help-tip" tabindex="0" data-tip="长唱腔拆成多个短块时的留白，同时也是相邻音符的最小间隔。调大：更有呼吸感、段落更分明；调小：更紧凑、连续感更强。建议 0.03～0.10。">?</span></label><input id="tune-blockGap" type="number" step="0.005"></div>
+        <div class="tune-field"><label class="tune-label">曲线幅度比例<span class="help-tip" tabindex="0" data-tip="控制横条音高曲线保留原唱起伏的程度：1.0 最贴近真实唱腔，数值越小曲线越平、越容易滑。建议 0.7～1.0；小于 0.18 半音的毛刺会自动吸附。">?</span></label><input id="tune-contourAmpScale" type="number" step="0.05"></div>
+        <div class="tune-field" style="grid-column:1/-1"><label class="tune-label" style="font-size:13px;color:#7a5a12">
+          <input type="checkbox" id="tune-accompFill" style="width:18px;height:18px"> 用伴奏填补人声空白 <span class="help-tip" tabindex="0" data-tip="设计目标：在人声停顿处从伴奏提取音高补充音符。该实验功能目前尚未接入后端生成流程，开关不会影响谱面；现阶段请保持关闭。">?</span>
+        </label></div>
+        <div class="tune-field" style="grid-column:1/-1"><label class="tune-label">伴奏填充灵敏度（越小越密）<span class="help-tip" tabindex="0" data-tip="设计目标：控制伴奏补充音符的能量门限，数值越小越容易补出音符、谱面越密。该实验功能目前尚未接入后端生成流程，因此当前数值不会生效。">?</span></label>
+          <input type="range" id="tune-accompMinAmp" min="0.02" max="0.2" step="0.01" style="width:100%">
+          <span id="tune-accompMinAmp-val" style="font-size:12px;opacity:.7"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tune-foot">
+    <button class="btn ghost" id="btn-tune-save">保存参数</button>
+    <button class="btn" id="btn-tune-reprocess">重生成曲库</button>
+    <div class="tune-status" id="tune-status"></div>
   </div>
 </div>
 
@@ -244,8 +284,46 @@ async function detectAPI(){
 }
 const $ = s => document.querySelector(s);
 const screens = { select:$("#screen-select"), loading:$("#screen-loading"),
-                  play:$("#screen-play"), result:$("#screen-result") };
+                  play:$("#screen-play"), result:$("#screen-result"), tune:$("#screen-tune") };
+const helpPop = document.createElement("div");
+helpPop.id = "tune-help-pop";
+helpPop.className = "tune-help-pop";
+helpPop.setAttribute("role", "tooltip");
+document.body.appendChild(helpPop);
+let activeHelpTip = null;
+function hideHelpTip(){
+  activeHelpTip = null;
+  helpPop.classList.remove("show");
+}
+function showHelpTip(tip){
+  const text = tip.dataset.tip;
+  if(!text) return;
+  activeHelpTip = tip;
+  helpPop.textContent = text;
+  helpPop.style.visibility = "hidden";
+  helpPop.classList.add("show");
+  const r = tip.getBoundingClientRect();
+  const margin = 12, gap = 8;
+  const popW = helpPop.offsetWidth, popH = helpPop.offsetHeight;
+  const left = Math.min(window.innerWidth - popW - margin, Math.max(margin, r.left + r.width / 2 - popW / 2));
+  let top = r.bottom + gap;
+  if(top + popH > window.innerHeight - margin) top = r.top - popH - gap;
+  helpPop.style.left = `${left}px`;
+  helpPop.style.top = `${Math.max(margin, top)}px`;
+  helpPop.style.visibility = "";
+}
+document.querySelectorAll(".help-tip").forEach(tip=>{
+  tip.setAttribute("aria-describedby", "tune-help-pop");
+  tip.addEventListener("mouseenter", ()=>showHelpTip(tip));
+  tip.addEventListener("mouseleave", hideHelpTip);
+  tip.addEventListener("focus", ()=>showHelpTip(tip));
+  tip.addEventListener("blur", hideHelpTip);
+});
+$("#screen-tune .tune-scroll").addEventListener("scroll", hideHelpTip, {passive:true});
+window.addEventListener("resize", ()=>activeHelpTip && showHelpTip(activeHelpTip));
+window.addEventListener("keydown", e=>{ if(e.key === "Escape") hideHelpTip(); });
 function showScreen(name){
+  hideHelpTip();
   Object.values(screens).forEach(el=>el.classList.remove("active"));
   screens[name].classList.add("active");
 }
@@ -279,7 +357,7 @@ async function refreshSongs(){
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function fmtTime(sec){const m=Math.floor(sec/60),s=Math.round(sec%60);return `${m}:${String(s).padStart(2,"0")}`}
 
-const TUNE_KEYS = ["holdThreshold","maxVisualHold","maxPer10s","maxMergeDur","pitchSplitSemitones","holdPitchSpan","flatHoldMinDur","blockGap","contourAmpScale"];
+const TUNE_KEYS = ["holdThreshold","maxVisualHold","maxPer10s","maxMergeDur","pitchSplitSemitones","holdPitchSpan","flatHoldMinDur","blockGap","contourAmpScale","accompFill","accompMinAmp"];
 function tuneInputId(k){ return "#tune-"+k; }
 async function loadTuning(){
   if(!_apiBase) return;
@@ -287,7 +365,15 @@ async function loadTuning(){
     const cfg = await (await fetch(_apiBase+"/api/tuning")).json();
     for(const k of TUNE_KEYS){
       const el = $(tuneInputId(k));
-      if(el && cfg[k]!==undefined) el.value = Number(cfg[k]).toFixed(k==="maxPer10s"?0:3).replace(/\.0+$/,"").replace(/(\.\d*?)0+$/,"$1");
+      if(!el || cfg[k]===undefined) continue;
+      if(el.type==="checkbox"){ el.checked = !!Number(cfg[k]); continue; }
+      if(el.type==="range"){
+        el.value = Number(cfg[k]);
+        const lab = $(tuneInputId(k)+"-val");
+        if(lab) lab.textContent = Number(cfg[k]).toFixed(2);
+        continue;
+      }
+      el.value = Number(cfg[k]).toFixed(k==="maxPer10s"?0:3).replace(/\.0+$/,"").replace(/(\.\d*?)0+$/,"$1");
     }
   }catch(e){ $("#tune-status").textContent = "参数读取失败"; }
 }
@@ -295,7 +381,9 @@ function collectTuning(){
   const data = {};
   for(const k of TUNE_KEYS){
     const el = $(tuneInputId(k));
-    if(el && el.value!=="") data[k] = Number(el.value);
+    if(!el) continue;
+    if(el.type==="checkbox"){ data[k] = el.checked ? 1 : 0; continue; }
+    if(el.value!=="") data[k] = Number(el.value);
   }
   return data;
 }
@@ -316,6 +404,10 @@ async function reprocessWithTuning(){
 }
 $("#btn-tune-save").addEventListener("click",()=>saveTuning().catch(e=>$("#tune-status").textContent="保存失败："+e.message));
 $("#btn-tune-reprocess").addEventListener("click",()=>reprocessWithTuning().catch(e=>$("#tune-status").textContent="重生成失败："+e.message));
+$("#tune-accompMinAmp").addEventListener("input",e=>{ const lab=$("#tune-accompMinAmp-val"); if(lab) lab.textContent=Number(e.target.value).toFixed(2); });
+/* 首页扳手 → 打开调参页；返回 → 回到选歌 */
+$("#btn-tune-open").addEventListener("click",()=>{ loadTuning(); showScreen("tune"); });
+$("#btn-tune-back").addEventListener("click",()=>{ showScreen("select"); refreshSongs(); });
 
 $("#song-list").addEventListener("click", async e=>{
   const del = e.target.closest("[data-del]");

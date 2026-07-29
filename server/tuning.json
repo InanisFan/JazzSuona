@@ -1,11 +1,11 @@
 {
-  "holdThreshold": 0.5,
-  "maxMergeDur": 1.25,
-  "maxVisualHold": 0.8,
-  "maxPer10s": 18,
+  "holdThreshold": 0.25,
+  "maxMergeDur": 1.1,
+  "maxVisualHold": 0.6,
+  "maxPer10s": 30,
   "pitchSplitSemitones": 1.25,
   "holdPitchSpan": 0.22,
   "flatHoldMinDur": 0.58,
-  "blockGap": 0.055,
-  "contourAmpScale": 0.82
+  "blockGap": 0.04,
+  "contourAmpScale": 0.9
 }
