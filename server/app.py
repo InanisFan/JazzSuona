@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+import db
 import pipeline
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,12 +84,22 @@ def list_songs():
     return songs
 
 
+def is_official(cache_id: str) -> bool:
+    """判断歌曲是否为官方歌曲（有独立排行榜）"""
+    meta_path = CACHE / cache_id / "meta.json"
+    if not meta_path.exists():
+        return False
+    return json.loads(meta_path.read_text()).get("official", False)
+
+
 @app.get("/api/song/{cache_id}/chart")
 def get_chart(cache_id: str):
     f = CACHE / cache_id / "chart.json"
     if not f.exists():
         return JSONResponse({"error": "not found"}, status_code=404)
-    return json.loads(f.read_text())
+    chart = json.loads(f.read_text())
+    chart["official"] = is_official(cache_id)
+    return chart
 
 
 @app.get("/api/song/{cache_id}/audio")
@@ -183,6 +194,86 @@ def reprocess(payload: dict = Body(default={})):
                     "done": False, "error": None, "cache_id": cache_id}
     threading.Thread(target=run_reprocess_job, args=(job_id, cache_id), daemon=True).start()
     return {"job_id": job_id}
+
+
+# ─── 用户 ───────────────────────────────────────────
+
+@app.post("/api/signup")
+def signup(payload: dict = Body(...)):
+    """注册新账号：用户名(2-6个中文) + 6位数字密码"""
+    try:
+        return db.signup(payload.get("username", ""), payload.get("password", ""))
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+
+
+@app.post("/api/login")
+def login(payload: dict = Body(...)):
+    """登录：用户名 + 6位密码"""
+    try:
+        return db.login(payload.get("username", ""), payload.get("password", ""))
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=401)
+
+
+@app.get("/api/verify/{user_id}")
+def verify(user_id: str):
+    """校验 user_id 是否有效（前端恢复登录态用）"""
+    u = db.get_user(user_id)
+    if not u:
+        return JSONResponse({"valid": False}, status_code=404)
+    return {"valid": True, "username": u["username"], "nickname": u["nickname"]}
+
+
+# ─── 分数 ───────────────────────────────────────────
+
+@app.post("/api/score")
+def submit_score(payload: dict = Body(...)):
+    """提交一局成绩"""
+    user_id = payload.get("user_id", "").strip()
+    if not user_id or not db.get_user(user_id):
+        return JSONResponse({"error": "请先登录"}, status_code=401)
+
+    required = ["cache_id", "score", "max_combo", "perfect", "good", "miss", "grade"]
+    for k in required:
+        if k not in payload:
+            return JSONResponse({"error": f"缺少字段: {k}"}, status_code=400)
+
+    cache_id = payload["cache_id"]
+    if not is_official(cache_id):
+        return JSONResponse({"error": "自定义歌曲不支持排行榜"}, status_code=400)
+
+    try:
+        result = db.submit_score(
+            user_id=user_id,
+            cache_id=cache_id,
+            song_title=payload.get("song_title", ""),
+            score=int(payload["score"]),
+            max_combo=int(payload["max_combo"]),
+            perfect=int(payload["perfect"]),
+            good=int(payload["good"]),
+            miss=int(payload["miss"]),
+            grade=str(payload["grade"]),
+        )
+        return result
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
+
+
+# ─── 排行榜 ─────────────────────────────────────────
+
+@app.get("/api/leaderboard/{cache_id}")
+def leaderboard_song(cache_id: str):
+    """单曲排行榜（非官方歌曲返回空）"""
+    if not is_official(cache_id):
+        return []
+    return db.song_leaderboard(cache_id)
+
+
+@app.get("/api/leaderboard")
+def leaderboard_global():
+    """全服总榜"""
+    return db.global_leaderboard()
 
 
 # 前端静态文件（放在 API 路由之后挂载）
