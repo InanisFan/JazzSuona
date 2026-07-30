@@ -167,6 +167,10 @@ else:
 
 # ─── 工具函数（数据库无关）─────────────────────────
 
+def _sql(s):
+    """MySQL 模式自动把 ? 转换为 %s；SQLite 模式原样返回"""
+    return s.replace("?", "%s") if _db_type() == "mysql" else s
+
 def _hash_password(pwd, salt="suona_2026"):
     return hashlib.sha256((salt + pwd).encode()).hexdigest()
 
@@ -194,9 +198,9 @@ def signup(username, password):
     try:
         with _conn() as c:
             with c.cursor() as cur:
-                cur.execute(
+                cur.execute(_sql(
                     """INSERT INTO users(id, username, password_hash, nickname, created_at)
-                       VALUES(?,?,?,?,?)""",
+                       VALUES(?,?,?,?,?)"""),
                     (uid, username, pwd_hash, username, time.time()),
                 )
     except Exception:
@@ -209,9 +213,9 @@ def login(username, password):
     password = password.strip()
     with _conn() as c:
         with c.cursor() as cur:
-            cur.execute(
+            cur.execute(_sql(
                 """SELECT id, username, password_hash, nickname
-                   FROM users WHERE username=?""",
+                   FROM users WHERE username=?"""),
                 (username,),
             )
             row = cur.fetchone()
@@ -225,9 +229,9 @@ def login(username, password):
 def get_user(user_id):
     with _conn() as c:
         with c.cursor() as cur:
-            cur.execute(
+            cur.execute(_sql(
                 """SELECT id, username, nickname, created_at
-                   FROM users WHERE id=?""",
+                   FROM users WHERE id=?"""),
                 (user_id,),
             )
             row = cur.fetchone()
@@ -243,16 +247,16 @@ def submit_score(user_id, cache_id, song_title,
                  score, max_combo, perfect, good, miss, grade):
     with _conn() as c:
         with c.cursor() as cur:
-            cur.execute(
+            cur.execute(_sql(
                 """INSERT INTO scores(user_id, cache_id, song_title,
                        score, max_combo, perfect, good, miss, grade, played_at)
-                   VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                   VALUES(?,?,?,?,?,?,?,?,?,?)"""),
                 (user_id, cache_id, song_title, score, max_combo,
                  perfect, good, miss, grade, time.time()),
             )
             sid = cur.lastrowid
             cur.execute(
-                "SELECT COUNT(*) FROM scores WHERE cache_id=? AND score > ?",
+                _sql("SELECT COUNT(*) FROM scores WHERE cache_id=? AND score > ?"),
                 (cache_id, score),
             )
             better = cur.fetchone()[0]
@@ -264,7 +268,7 @@ def submit_score(user_id, cache_id, song_title,
 def song_leaderboard(cache_id, limit=50):
     with _conn() as c:
         with c.cursor() as cur:
-            cur.execute(
+            cur.execute(_sql(
                 """
                 SELECT u.nickname, best.max_score, MAX(s.max_combo), MAX(s.perfect),
                        MAX(s.good), MIN(s.miss), MAX(s.grade), MAX(s.played_at)
@@ -279,7 +283,7 @@ def song_leaderboard(cache_id, limit=50):
                 GROUP BY s.user_id, u.nickname, best.max_score
                 ORDER BY best.max_score DESC
                 LIMIT ?
-                """,
+                """),
                 (cache_id, cache_id, int(limit)),
             )
             rows = cur.fetchall()
@@ -294,7 +298,7 @@ def song_leaderboard(cache_id, limit=50):
 def global_leaderboard(limit=50):
     with _conn() as c:
         with c.cursor() as cur:
-            cur.execute(
+            cur.execute(_sql(
                 """
                 SELECT u.nickname,
                        SUM(s.max_score) AS total_score,
@@ -314,7 +318,7 @@ def global_leaderboard(limit=50):
                 GROUP BY s.user_id, u.nickname
                 ORDER BY total_score DESC
                 LIMIT ?
-                """,
+                """),
                 (int(limit),),
             )
             rows = cur.fetchall()
