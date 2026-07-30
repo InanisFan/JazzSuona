@@ -9,6 +9,7 @@ import os
 import re
 import time
 import uuid
+from contextlib import contextmanager
 
 
 def _db_type():
@@ -17,8 +18,6 @@ def _db_type():
 
 # 根据数据库类型延迟加载对应实现
 if _db_type() == "mysql":
-    from contextlib import contextmanager
-
     import pymysql
     from dbutils.pooled_db import PooledDB
 
@@ -101,56 +100,42 @@ else:
     _lock = Lock()
     _DB_PATH = Path(__file__).resolve().parent / "suona.db"
 
+    class _SqliteWrapper:
+        """包装 sqlite3.Connection，让 cursor() 返回上下文管理器"""
+        def __init__(self, conn):
+            self._conn = conn
+        def cursor(self):
+            return self._SqliteCursor(self._conn.cursor())
+        def commit(self):
+            self._conn.commit()
+        def rollback(self):
+            self._conn.rollback()
+        def close(self):
+            self._conn.close()
+        class _SqliteCursor:
+            def __init__(self, cur):
+                self._cur = cur
+            def execute(self, sql, params=()):
+                return self._cur.execute(sql, params)
+            def fetchone(self):
+                return self._cur.fetchone()
+            def fetchall(self):
+                return self._cur.fetchall()
+            @property
+            def lastrowid(self):
+                return self._cur.lastrowid
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                self._cur.close()
+                return False
+
     def _conn_sqlite():
         c = sqlite3.connect(str(_DB_PATH), check_same_thread=False)
         c.execute("PRAGMA journal_mode=WAL")
         c.execute("PRAGMA foreign_keys=ON")
-        return c
+        return _SqliteWrapper(c)
 
-    @contextmanager
-    def _conn_sqlite_ctx():
-        c = _conn_sqlite()
-        try:
-            yield c
-            c.commit()
-        except Exception:
-            c.rollback()
-            raise
-        finally:
-            c.close()
-
-    def _exec(cur, sql, params=()):
-        return cur.execute(sql, params)
-
-    def init():
-        with _lock:
-            with _conn_sqlite_ctx() as c:
-                c.executescript("""
-                    CREATE TABLE IF NOT EXISTS users (
-                        id            TEXT PRIMARY KEY,
-                        username      TEXT UNIQUE NOT NULL,
-                        password_hash TEXT NOT NULL,
-                        nickname      TEXT NOT NULL,
-                        created_at    REAL NOT NULL
-                    );
-                    CREATE TABLE IF NOT EXISTS scores (
-                        id          INTEGER PRIMARY KEY AUTOINCREMENT,
-                        user_id     TEXT NOT NULL,
-                        cache_id    TEXT NOT NULL,
-                        song_title  TEXT NOT NULL DEFAULT '',
-                        score       INTEGER NOT NULL DEFAULT 0,
-                        max_combo   INTEGER NOT NULL DEFAULT 0,
-                        perfect     INTEGER NOT NULL DEFAULT 0,
-                        good        INTEGER NOT NULL DEFAULT 0,
-                        miss        INTEGER NOT NULL DEFAULT 0,
-                        grade       TEXT NOT NULL DEFAULT 'D',
-                        played_at   REAL NOT NULL
-                    );
-                    CREATE INDEX IF NOT EXISTS idx_scores_cache ON scores(cache_id, score DESC);
-                    CREATE INDEX IF NOT EXISTS idx_scores_user  ON scores(user_id, score DESC);
-                """)
-
-    # SQLite 版本用一个更简单的连接包装
     @contextmanager
     def _conn():
         with _lock:
@@ -163,6 +148,35 @@ else:
                 raise
             finally:
                 c.close()
+
+    def init():
+        """建表（幂等）"""
+        with _conn() as c:
+            with c.cursor() as cur:
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS users (
+                        id            TEXT PRIMARY KEY,
+                        username      TEXT UNIQUE NOT NULL,
+                        password_hash TEXT NOT NULL,
+                        nickname      TEXT NOT NULL,
+                        created_at    REAL NOT NULL
+                    )
+                """)
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS scores (
+                        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id     TEXT NOT NULL,
+                        cache_id    TEXT NOT NULL,
+                        song_title  TEXT NOT NULL DEFAULT '',
+                        score       INTEGER NOT NULL DEFAULT 0,
+                        max_combo   INTEGER NOT NULL DEFAULT 0,
+                        perfect     INTEGER NOT NULL DEFAULT 0,
+                        good        INTEGER NOT NULL DEFAULT 0,
+                        miss        INTEGER NOT NULL DEFAULT 0,
+                        grade       TEXT NOT NULL DEFAULT 'D',
+                        played_at   REAL NOT NULL
+                    )
+                """)
 
 
 # ─── 工具函数（数据库无关）─────────────────────────
@@ -203,8 +217,13 @@ def signup(username, password):
                        VALUES(?,?,?,?,?)"""),
                     (uid, username, pwd_hash, username, time.time()),
                 )
-    except Exception:
-        raise ValueError("用户名已存在")
+    except Exception as e:
+        if _db_type() == "mysql":
+            if getattr(e, "args", [None])[0] == 1062:
+                raise ValueError("用户名已存在")
+        elif "UNIQUE constraint failed" in str(e):
+            raise ValueError("用户名已存在")
+        raise
     return {"user_id": uid, "username": username, "nickname": username}
 
 
