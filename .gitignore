@@ -2,3 +2,5 @@ server/suona.db
 server/suona.db-shm
 server/suona.db-wal
 server/__pycache__/
+.vercel
+.env*

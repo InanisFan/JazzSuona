@@ -1,6 +1,8 @@
-"""数据库模块 — 本地 SQLite / 部署 MySQL 自动切换
-环境变量 DB_TYPE=mysql 时使用 MySQL（with 平台），否则使用 SQLite（本地开发）。
-对外暴露的函数签名保持不变，调用方（app.py）无需任何改动。
+"""数据库模块 — 本地 SQLite / 部署 Turso/MySQL 自动切换
+- 本地开发：SQLite（无环境变量）
+- Vercel：Turso（TURSO_DATABASE_URL + TURSO_AUTH_TOKEN）
+- with 平台：MySQL（DB_TYPE=mysql）
+对外暴露的函数签名保持不变，调用方无需任何改动。
 """
 from __future__ import annotations
 
@@ -16,30 +18,52 @@ def _db_type():
     return os.getenv("DB_TYPE", "sqlite").lower()
 
 
+def _parse_db_url(url):
+    """解析 mysql://user:pass@host:port/db 格式的 DATABASE_URL"""
+    from urllib.parse import urlparse, parse_qs
+    parsed = urlparse(url)
+    return {
+        "host": parsed.hostname or "127.0.0.1",
+        "port": parsed.port or 3306,
+        "database": parsed.path.lstrip("/") or "suona",
+        "user": parsed.username or "root",
+        "password": parsed.password or "",
+        "ssl": {"rejectUnauthorized": "true"} if "ssl" in (parse_qs(parsed.query).get("ssl_mode") or [""])[0].lower() else None,
+    }
+
+
 # 根据数据库类型延迟加载对应实现
 if _db_type() == "mysql":
     import pymysql
     from dbutils.pooled_db import PooledDB
 
-    DB_CONFIG = {
-        "host": os.getenv("MYSQL_HOST", "127.0.0.1"),
-        "port": int(os.getenv("MYSQL_PORT", "3306")),
-        "database": os.getenv("MYSQL_DATABASE", "pgdrhb4j"),
-        "user": os.getenv("MYSQL_USER", "root"),
-        "password": os.getenv("MYSQL_PASSWORD", ""),
-    }
+    _DATABASE_URL = os.getenv("DATABASE_URL", "")
+    if _DATABASE_URL:
+        DB_CONFIG = _parse_db_url(_DATABASE_URL)
+    else:
+        DB_CONFIG = {
+            "host": os.getenv("MYSQL_HOST", "127.0.0.1"),
+            "port": int(os.getenv("MYSQL_PORT", "3306")),
+            "database": os.getenv("MYSQL_DATABASE", "pgdrhb4j"),
+            "user": os.getenv("MYSQL_USER", "root"),
+            "password": os.getenv("MYSQL_PASSWORD", ""),
+            "ssl": None,
+        }
 
     _pool: PooledDB | None = None
 
     def _get_pool():
         global _pool
         if _pool is None:
-            _pool = PooledDB(
+            kwargs = dict(
                 creator=pymysql, maxconnections=10, mincached=1, blocking=True,
                 ping=1, host=DB_CONFIG["host"], port=DB_CONFIG["port"],
                 database=DB_CONFIG["database"], user=DB_CONFIG["user"],
                 password=DB_CONFIG["password"], charset="utf8mb4", autocommit=False,
             )
+            if DB_CONFIG.get("ssl"):
+                kwargs["ssl"] = DB_CONFIG["ssl"]
+            _pool = PooledDB(**kwargs)
         return _pool
 
     @contextmanager
@@ -89,6 +113,128 @@ if _db_type() == "mysql":
                         KEY idx_scores_user  (user_id, score DESC),
                         CONSTRAINT fk_scores_user FOREIGN KEY (user_id) REFERENCES users (id)
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """)
+
+elif os.getenv("TURSO_DATABASE_URL"):
+    # ─── Turso 实现（Vercel 部署）────────────────────
+    import libsql_client
+
+    _TURSO_URL = os.getenv("TURSO_DATABASE_URL")
+    _TURSO_TOKEN = os.getenv("TURSO_AUTH_TOKEN")
+    _turso_client = None
+
+    def _turso_conn():
+        global _turso_client
+        if _turso_client is None:
+            _turso_client = libsql_client.create_client_sync(
+                url=_TURSO_URL, auth_token=_TURSO_TOKEN
+            )
+        return _TursoWrapper(_turso_client)
+
+    class _TursoWrapper:
+        def __init__(self, client):
+            self._client = client
+        def cursor(self):
+            return _TursoCursor(self._client)
+        def commit(self):
+            pass
+        def rollback(self):
+            pass
+        def close(self):
+            pass
+
+    class _TursoCursor:
+        def __init__(self, client):
+            self._client = client
+        def execute(self, sql, params=()):
+            self._last_rs = self._client.execute(libsql_client.Statement(sql, list(params)))
+            return self
+        def fetchone(self):
+            return next(iter(self._last_rs.rows), None)
+        def fetchall(self):
+            return list(self._last_rs.rows)
+        @property
+        def lastrowid(self):
+            return int(self._last_rs.last_insert_rowid or 0)
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            pass
+
+    @contextmanager
+    def _conn():
+        c = _turso_conn()
+        try:
+            yield c
+        except Exception:
+            raise
+        finally:
+            c.close()
+
+    def init():
+        with _conn() as c:
+            with c.cursor() as cur:
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS users (
+                        id            TEXT PRIMARY KEY,
+                        username      TEXT UNIQUE NOT NULL,
+                        password_hash TEXT NOT NULL,
+                        nickname      TEXT NOT NULL,
+                        created_at    REAL NOT NULL
+                    )
+                """)
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS scores (
+                        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id     TEXT NOT NULL,
+                        cache_id    TEXT NOT NULL,
+                        song_title  TEXT NOT NULL DEFAULT '',
+                        score       INTEGER NOT NULL DEFAULT 0,
+                        max_combo   INTEGER NOT NULL DEFAULT 0,
+                        perfect     INTEGER NOT NULL DEFAULT 0,
+                        good        INTEGER NOT NULL DEFAULT 0,
+                        miss        INTEGER NOT NULL DEFAULT 0,
+                        grade       TEXT NOT NULL DEFAULT 'D',
+                        played_at   REAL NOT NULL
+                    )
+                """)
+
+    @contextmanager
+    def _conn():
+        c = _turso_conn()
+        try:
+            yield c
+        except Exception:
+            raise
+        finally:
+            c.close()
+
+    def init():
+        with _conn() as c:
+            with c.cursor() as cur:
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS users (
+                        id            TEXT PRIMARY KEY,
+                        username      TEXT UNIQUE NOT NULL,
+                        password_hash TEXT NOT NULL,
+                        nickname      TEXT NOT NULL,
+                        created_at    REAL NOT NULL
+                    )
+                """)
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS scores (
+                        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id     TEXT NOT NULL,
+                        cache_id    TEXT NOT NULL,
+                        song_title  TEXT NOT NULL DEFAULT '',
+                        score       INTEGER NOT NULL DEFAULT 0,
+                        max_combo   INTEGER NOT NULL DEFAULT 0,
+                        perfect     INTEGER NOT NULL DEFAULT 0,
+                        good        INTEGER NOT NULL DEFAULT 0,
+                        miss        INTEGER NOT NULL DEFAULT 0,
+                        grade       TEXT NOT NULL DEFAULT 'D',
+                        played_at   REAL NOT NULL
+                    )
                 """)
 
 else:
@@ -348,4 +494,20 @@ def global_leaderboard(limit=50):
     ]
 
 
-init()
+# 模块加载时尝试建表，失败也不影响 import（Vercel 冷启动容错）
+try:
+    init()
+    _INIT_OK = True
+except Exception as e:
+    print(f"[db] init failed: {e}")
+    _INIT_OK = False
+
+def _safe_init():
+    """第一次连库时再试一次建表（处理 init() 失败但 env vars 后来可用的情况）"""
+    global _INIT_OK
+    if not _INIT_OK:
+        try:
+            init()
+            _INIT_OK = True
+        except Exception as e:
+            raise RuntimeError(f"数据库初始化失败: {e}")

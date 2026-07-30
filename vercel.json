@@ -1,0 +1,1 @@
+{"installCommand": "pip install --break-system-packages -r requirements.txt", "outputDirectory": "web", "framework": null, "rewrites": [{"source": "/api/(.*)", "destination": "/api/index.py"}, {"source": "/(.*)", "destination": "/web/$1"}]}

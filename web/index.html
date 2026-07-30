@@ -355,48 +355,12 @@ html,body{width:100%;height:100%;min-height:100dvh;overflow:hidden;background:va
   <symbol id="i-logout" viewBox="0 0 48 48"><path d="M23 9H11v30h12M26 16l8 8-8 8M34 24H17"/></symbol>
 </svg>
 
-<!-- ============ 登录 ============ -->
-<div id="screen-login" class="screen active">
-  <div class="login-title-area">
-    <h1 class="game-logo-wrap"><img class="game-logo" src="assets/suona-title-v1.png" alt="吹响吧！小唢呐！"></h1>
-    <p>任意歌曲 · 即兴吹奏</p>
-  </div>
-  <div class="login-wrap">
-    <div class="login-tabs">
-      <button class="active" data-tab="login">登录</button>
-      <button data-tab="signup">创建账号</button>
-    </div>
-    <div id="login-form">
-      <div class="login-field">
-        <label>用户名</label>
-        <input id="login-username" type="text" placeholder="请输入 2-6 个中文汉字" maxlength="6" autocomplete="off">
-      </div>
-      <div class="login-field">
-        <label>6位数字密码</label>
-        <input id="login-password" type="password" placeholder="请输入 6 位数字密码" maxlength="6" inputmode="numeric" pattern="\d{6}">
-      </div>
-      <button class="login-btn" id="btn-login">登 录</button>
-      <div class="login-err" id="login-err"></div>
-      <div class="login-foot">
-        还没有账号？<a id="link-to-signup">创建账号</a>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ============ 选歌 ============ -->
-<div id="screen-select" class="screen">
+<div id="screen-select" class="screen active">
   <button id="btn-tune-open" class="wrench-btn" title="谱面调参"><svg class="ui-icon"><use href="#i-tune"/></svg></button>
   <div class="sel-head">
     <h1 class="game-logo-wrap"><img class="game-logo" src="assets/suona-title-v1.png" alt="吹响吧！小唢呐！"></h1>
     <p>导入歌曲 · 自动生成唢呐谱面 · 滑动吹奏</p>
-  </div>
-  <div class="top-bar">
-    <span style="font-size:13px;opacity:.7" id="user-display"></span>
-    <div style="display:flex;gap:8px">
-      <button class="btn ghost" id="btn-leaderboard"><svg class="ui-icon"><use href="#i-trophy"/></svg>排行榜</button>
-      <button class="btn ghost" id="btn-logout"><svg class="ui-icon"><use href="#i-logout"/></svg>退出</button>
-    </div>
   </div>
   <div id="song-list" class="song-list"></div>
   <div class="import-bar">
@@ -491,11 +455,6 @@ html,body{width:100%;height:100%;min-height:100dvh;overflow:hidden;background:va
   <div id="result-title"></div>
   <div id="result-score">0</div>
   <div class="result-comment" id="result-comment">稳住气息，下一段再来一曲。</div>
-  <div id="result-rank-msg"></div>
-  <div id="result-mini-lb">
-    <div class="mini-lb-title"><svg class="ui-icon"><use href="#i-trophy"/></svg>排行榜 TOP 10</div>
-    <div id="mini-lb-list"></div>
-  </div>
   <div class="result-grid">
     <div class="result-cell"><b id="r-perfect" style="color:#c98a12">0</b><span>PERFECT</span></div>
     <div class="result-cell"><b id="r-good" style="color:#3c7a3c">0</b><span>GOOD</span></div>
@@ -504,25 +463,8 @@ html,body{width:100%;height:100%;min-height:100dvh;overflow:hidden;background:va
   </div>
   <div class="result-btns">
     <button class="btn ghost result-back" id="btn-back">返回选歌</button>
-    <button class="btn ghost result-leader" id="btn-result-leaderboard">查看排行</button>
     <button class="btn" id="btn-retry">再吹一次</button>
   </div>
-</div>
-
-<!-- ============ 排行榜 ============ -->
-<div id="screen-leaderboard" class="screen">
-  <div class="lb-head">
-    <button class="btn-back" id="lb-back" aria-label="返回"><svg class="ui-icon"><use href="#i-back"/></svg></button>
-    <h2><svg class="ui-icon"><use href="#i-trophy"/></svg>排行榜</h2>
-  </div>
-  <div class="lb-tabs">
-    <button class="active" data-tab="global">全服总榜</button>
-    <button data-tab="song">单曲榜</button>
-  </div>
-  <div class="lb-song-select" id="lb-song-select" style="display:none">
-    <select id="lb-song-picker"></select>
-  </div>
-  <div class="lb-list" id="lb-list"></div>
 </div>
 
 <script>
@@ -546,10 +488,9 @@ async function detectAPI(){
   return false;
 }
 const $ = s => document.querySelector(s);
-const screens = { login:$("#screen-login"), select:$("#screen-select"),
+const screens = { select:$("#screen-select"),
                   loading:$("#screen-loading"), play:$("#screen-play"),
-                  result:$("#screen-result"), tune:$("#screen-tune"),
-                  leaderboard:$("#screen-leaderboard") };
+                  result:$("#screen-result"), tune:$("#screen-tune") };
 const helpPop = document.createElement("div");
 helpPop.id = "tune-help-pop";
 helpPop.className = "tune-help-pop";
@@ -598,130 +539,6 @@ function showScreen(name){
   Object.values(screens).forEach(el=>el.classList.remove("active"));
   screens[name].classList.add("active");
 }
-
-/* ================================================================
- *  登录系统
- * ================================================================ */
-let USER = { id: null, username: null, nickname: null };
-
-function initUser(){
-  const saved = localStorage.getItem("suona_user");
-  if(!saved) return false;
-  try{
-    const u = JSON.parse(saved);
-    if(u.id && u.username){
-      USER = u;
-      verifySession();
-      return true;
-    }
-  }catch(e){}
-  return false;
-}
-
-async function verifySession(){
-  if(!_apiBase || !USER.id) return;
-  try{
-    const res = await fetch(_apiBase+"/api/verify/"+USER.id);
-    if(res.ok){
-      onLoginSuccess();
-    } else {
-      logout();
-    }
-  }catch(e){}
-}
-
-function onLoginSuccess(){
-  $("#user-display").textContent = "👤 " + USER.username;
-  showScreen("select");
-  refreshSongs();
-  loadTuning();
-}
-
-let loginMode = "login";
-function setLoginMode(m){
-  loginMode = m;
-  document.querySelectorAll(".login-tabs button").forEach(b=>b.classList.toggle("active", b.dataset.tab===m));
-  $("#btn-login").textContent = m==="login" ? "登 录" : "创 建";
-  $("#login-err").textContent = "";
-}
-
-async function doLogin(){
-  const u = $("#login-username").value.trim();
-  const p = $("#login-password").value.trim();
-  $("#login-err").textContent = "";
-  if(!u || !p){ $("#login-err").textContent = "请输入用户名和密码"; return; }
-  $("#btn-login").disabled = true;
-  $("#btn-login").textContent = "登录中…";
-  try{
-    const res = await fetch(_apiBase+"/api/login",{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({username: u, password: p})
-    });
-    if(!res.ok){
-      const e = await res.json();
-      $("#login-err").textContent = e.error || "登录失败";
-      return;
-    }
-    const data = await res.json();
-    USER = { id: data.user_id, username: data.username, nickname: data.nickname };
-    localStorage.setItem("suona_user", JSON.stringify(USER));
-    onLoginSuccess();
-  }catch(e){
-    $("#login-err").textContent = "网络错误: " + e.message;
-  }finally{
-    $("#btn-login").disabled = false;
-    $("#btn-login").textContent = loginMode==="login" ? "登 录" : "创 建";
-  }
-}
-
-async function doSignup(){
-  const u = $("#login-username").value.trim();
-  const p = $("#login-password").value.trim();
-  $("#login-err").textContent = "";
-  if(!u || !p){ $("#login-err").textContent = "请输入用户名和密码"; return; }
-  $("#btn-login").disabled = true;
-  $("#btn-login").textContent = "创建中…";
-  try{
-    const res = await fetch(_apiBase+"/api/signup",{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({username: u, password: p})
-    });
-    if(!res.ok){
-      const e = await res.json();
-      $("#login-err").textContent = e.error || "注册失败";
-      return;
-    }
-    const data = await res.json();
-    USER = { id: data.user_id, username: data.username, nickname: data.nickname };
-    localStorage.setItem("suona_user", JSON.stringify(USER));
-    onLoginSuccess();
-  }catch(e){
-    $("#login-err").textContent = "网络错误: " + e.message;
-  }finally{
-    $("#btn-login").disabled = false;
-    $("#btn-login").textContent = loginMode==="login" ? "登 录" : "创 建";
-  }
-}
-
-function logout(){
-  localStorage.removeItem("suona_user");
-  USER = { id: null, username: null, nickname: null };
-  $("#login-username").value = "";
-  $("#login-password").value = "";
-  showScreen("login");
-}
-
-$("#btn-login").addEventListener("click", ()=>{
-  if(loginMode==="login") doLogin(); else doSignup();
-});
-$("#login-password").addEventListener("keydown", e=>{
-  if(e.key==="Enter"){ if(loginMode==="login") doLogin(); else doSignup(); }
-});
-$("#link-to-signup").addEventListener("click", ()=>setLoginMode("signup"));
-document.querySelectorAll(".login-tabs button").forEach(btn=>{
-  btn.addEventListener("click", ()=>setLoginMode(btn.dataset.tab));
-});
-$("#btn-logout").addEventListener("click", logout);
 
 /* ---------------- 选歌 ---------------- */
 async function refreshSongs(){
@@ -848,7 +665,6 @@ $("#song-list").addEventListener("click", async e=>{
   }
   const card = e.target.closest(".song-card");
   if(card){
-    if(!USER.id){ alert("请先登录再开始游戏"); showScreen("login"); return; }
     startGame(card.dataset.id);
   }
 });
@@ -1439,14 +1255,7 @@ function endGame(){
   $("#r-good").textContent=G.good;
   $("#r-miss").textContent=G.miss;
   $("#r-maxcombo").textContent=G.maxCombo;
-  // 重置
-  $("#result-mini-lb").classList.remove("show");
-  $("#result-rank-msg").textContent = "";
   showScreen("result");
-  // 自动提交分数
-  if(USER.id && G.chart && G.chart.official){
-    submitResult();
-  }
 }
 function getResultCopy(rank,acc){
   const accuracy=Math.round(acc*100);
@@ -1458,50 +1267,8 @@ function getResultCopy(rank,acc){
   return {title:"择日再战",comment:"先熟悉操作区和判定线，下一场一定会更响亮。"};
 }
 
-async function submitResult(){
-  const total = G.notes.length || 1;
-  const acc = (G.perfect + G.good*0.6) / total;
-  const grade = acc>=0.95?"SS":acc>=0.88?"S":acc>=0.75?"A":acc>=0.6?"B":acc>=0.4?"C":"D";
-  try{
-    const res = await fetch(_apiBase+"/api/score",{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        user_id: USER.id, cache_id: G.cacheId, song_title: G.title,
-        score: G.score, max_combo: G.maxCombo,
-        perfect: G.perfect, good: G.good, miss: G.miss, grade: grade
-      })
-    });
-    if(res.ok){
-      const data = await res.json();
-      const lb = await fetch(_apiBase+"/api/leaderboard/"+G.cacheId).then(r=>r.json());
-      $("#result-rank-msg").textContent = `🏅 排名: #${data.rank} / ${lb.length} 人`;
-      renderMiniLB(lb);
-    }
-  }catch(e){}
-}
-
-function renderMiniLB(lb){
-  const el = $("#result-mini-lb");
-  const list = $("#mini-lb-list");
-  if(!lb.length){ el.classList.remove("show"); return; }
-  const top10 = lb.slice(0, 10);
-  list.innerHTML = top10.map(r=>{
-    const cls = r.rank===1?"gold":r.rank===2?"silver":r.rank===3?"bronze":"normal";
-    const gcls = (r.grade==="SS"||r.grade==="S")?"ss":(r.grade==="A"||r.grade==="B")?"a":"";
-    const isMe = r.nickname === USER.nickname;
-    return `<div class="mini-lb-row${isMe?' me':''}">
-      <div class="mlb-rank ${cls}">${r.rank}</div>
-      <div class="mlb-name">${escapeHtml(r.nickname)}</div>
-      <div class="mlb-grade ${gcls}">${r.grade}</div>
-      <div class="mlb-score">${r.score.toLocaleString()}</div>
-    </div>`;
-  }).join("");
-  el.classList.add("show");
-}
-
 $("#btn-retry").addEventListener("click",()=>startGame(G.cacheId));
 $("#btn-back").addEventListener("click",()=>{refreshSongs();showScreen("select");});
-$("#btn-result-leaderboard").addEventListener("click",openLeaderboard);
 $("#btn-pause").addEventListener("click",togglePause);
 $("#btn-resume").addEventListener("click",togglePause);
 $("#btn-skip-intro").addEventListener("click", applySkip);
@@ -1890,93 +1657,6 @@ function drawMaster(){
   ctx.restore();
 }
 
-/* -------- 排行榜页面 -------- */
-let lbTab = "global";
-let lbSongs = [];
-
-$("#btn-leaderboard").addEventListener("click", openLeaderboard);
-$("#lb-back").addEventListener("click", ()=>{ showScreen("select"); refreshSongs(); });
-
-document.querySelectorAll(".lb-tabs button").forEach(btn=>{
-  btn.addEventListener("click", ()=>{
-    document.querySelectorAll(".lb-tabs button").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
-    lbTab = btn.dataset.tab;
-    $("#lb-song-select").style.display = lbTab==="song" ? "block" : "none";
-    loadLeaderboard();
-  });
-});
-
-$("#lb-song-picker").addEventListener("change", loadLeaderboard);
-
-async function openLeaderboard(){
-  if(!_apiBase){ alert("服务未连接"); return; }
-  try{
-    lbSongs = await (await fetch(_apiBase+"/api/songs")).json();
-    const sel = $("#lb-song-picker");
-    sel.innerHTML = lbSongs.map(s=>
-      `<option value="${s.cache_id}">${escapeHtml(s.title)}</option>`
-    ).join("");
-    if(lbSongs.length>0 && G.cacheId) sel.value = G.cacheId;
-  }catch(e){ lbSongs = []; }
-  showScreen("leaderboard");
-  loadLeaderboard();
-}
-
-async function loadLeaderboard(){
-  const list = $("#lb-list");
-  list.innerHTML = '<div class="lb-empty">加载中…</div>';
-  if(lbTab==="song"){
-    const cid = $("#lb-song-picker").value;
-    if(!cid){ list.innerHTML = '<div class="lb-empty">曲库暂无歌曲</div>'; return; }
-    try{
-      const data = await (await fetch(_apiBase+"/api/leaderboard/"+cid)).json();
-      renderSongLB(data);
-    }catch(e){ list.innerHTML = '<div class="lb-empty">加载失败</div>'; }
-  }else{
-    try{
-      const data = await (await fetch(_apiBase+"/api/leaderboard")).json();
-      renderGlobalLB(data);
-    }catch(e){ list.innerHTML = '<div class="lb-empty">加载失败</div>'; }
-  }
-}
-
-function renderSongLB(data){
-  const list = $("#lb-list");
-  if(!data.length){ list.innerHTML = '<div class="lb-empty">还没有人玩过这首歌<br>快去吹一曲吧</div>'; return; }
-  list.innerHTML = data.map(r=>{
-    const cls = r.rank===1?"gold":r.rank===2?"silver":r.rank===3?"bronze":"normal";
-    const gcls = (r.grade==="SS"||r.grade==="S")?"ss":(r.grade==="A"||r.grade==="B")?"a":"";
-    return `<div class="lb-row" style="${r.nickname===USER.nickname?'background:#fff8e0;border:2px solid var(--gold)':''}">
-      <div class="lb-rank ${cls}">${r.rank}</div>
-      <div class="lb-info">
-        <b>${escapeHtml(r.nickname)}</b>
-        <span>最大连击 ${r.max_combo} · ${r.perfect}P/${r.good}G/${r.miss}M</span>
-      </div>
-      <div class="lb-grade ${gcls}">${r.grade}</div>
-      <div class="lb-score">${r.score.toLocaleString()}</div>
-    </div>`;
-  }).join("");
-}
-
-function renderGlobalLB(data){
-  const list = $("#lb-list");
-  if(!data.length){ list.innerHTML = '<div class="lb-empty">还没有玩家成绩<br>快去吹一曲吧</div>'; return; }
-  list.innerHTML = data.map(r=>{
-    const cls = r.rank===1?"gold":r.rank===2?"silver":r.rank===3?"bronze":"normal";
-    const gcls = (r.best_grade==="SS"||r.best_grade==="S")?"ss":(r.best_grade==="A"||r.best_grade==="B")?"a":"";
-    return `<div class="lb-row" style="${r.nickname===USER.nickname?'background:#fff8e0;border:2px solid var(--gold)':''}">
-      <div class="lb-rank ${cls}">${r.rank}</div>
-      <div class="lb-info">
-        <b>${escapeHtml(r.nickname)}</b>
-        <span>${r.song_count} 首歌</span>
-      </div>
-      <div class="lb-grade ${gcls}">${r.best_grade}</div>
-      <div class="lb-score">${r.total_score.toLocaleString()}</div>
-    </div>`;
-  }).join("");
-}
-
 /* -------- 初始化 -------- */
 resize(); layout();
 detectAPI().then(ok=>{
@@ -1985,15 +1665,13 @@ detectAPI().then(ok=>{
     if(p.get("server")){ _apiBase = p.get("server"); ok=true; }
   }
   if(!ok) showApiHelp();
-  if(initUser()){
-    // 已登录，verifySession 会自动跳转
-  } else {
-    showScreen("login");
-  }
+  showScreen("select");
+  refreshSongs();
+  loadTuning();
 });
 function showApiHelp(){
   const list = $("#song-list");
-  list.innerHTML = '<div class="empty-hint" style="text-align:left;padding:30px 24px;line-height:1.8"><b style="font-size:16px;color:var(--red)">🔴 需要启动预处理服务</b></div>';
+  list.innerHTML = '<div class="empty-hint" style="text-align:left;padding:30px 24px;line-height:1.8"><b style="font-size:16px;color:var(--red)">需要启动预处理服务</b><br><br>本地运行：<br><code>cd server && python -m uvicorn app:app --port 8787</code><br><br>或通过 HTTP 服务访问（如 Vercel 部署）</div>';
 }
 </script>
 </body>
