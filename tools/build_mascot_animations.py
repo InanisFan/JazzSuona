@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 POSE_DIR = ROOT / "web/assets/mascot/poses"
 OUT_DIR = ROOT / "web/assets/mascot/animations"
 CANVAS = 512
+OUTPUT_SIZE = 320
 random.seed(20260730)
 
 
@@ -180,6 +181,7 @@ def gif_frame(frame: Image.Image) -> Image.Image:
 
 def save_animation(name: str) -> None:
     frames, duration = build_frames(name)
+    frames = [frame.resize((OUTPUT_SIZE, OUTPUT_SIZE), Image.Resampling.LANCZOS) for frame in frames]
     gif_frames = [gif_frame(frame) for frame in frames]
     gif_frames[0].save(
         OUT_DIR / f"{name}.gif", save_all=True, append_images=gif_frames[1:],

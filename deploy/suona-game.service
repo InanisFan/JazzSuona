@@ -1,0 +1,20 @@
+[Unit]
+Description=Suona Game FastAPI Service
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/suona-game/server
+Environment=PYTHONUNBUFFERED=1
+Environment=NUMBA_CACHE_DIR=/opt/suona-game/.runtime/numba
+Environment=PYTHONPYCACHEPREFIX=/opt/suona-game/.runtime/pycache
+Environment=TMPDIR=/opt/suona-game/.runtime/tmp
+ExecStart=/opt/suona-game/venv/bin/python -B -m uvicorn app:app --host 127.0.0.1 --port 8787
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

@@ -124,6 +124,32 @@ def get_user(user_id):
     return {"user_id": row[0], "username": row[1], "nickname": row[2], "created_at": row[3]}
 
 
+def ensure_guest_user():
+    """为免登录模式提供稳定的“小唢呐”排行榜身份。"""
+    guest_id = "guest_xiaosuona"
+    guest_name = "小唢呐"
+    with _lock:
+        c = _conn()
+        row = c.execute(
+            "SELECT id, username, nickname FROM users WHERE id=? OR username=? LIMIT 1",
+            (guest_id, guest_name),
+        ).fetchone()
+        if not row:
+            c.execute(
+                """INSERT INTO users(id, username, password_hash, nickname, created_at)
+                   VALUES(?,?,?,?,?)""",
+                (guest_id, guest_name, _hash_password(uuid.uuid4().hex), guest_name, time.time()),
+            )
+            c.commit()
+            row = (guest_id, guest_name, guest_name)
+        elif row[2] != guest_name:
+            c.execute("UPDATE users SET nickname=? WHERE id=?", (guest_name, row[0]))
+            c.commit()
+            row = (row[0], row[1], guest_name)
+        c.close()
+    return {"user_id": row[0], "username": guest_name, "nickname": guest_name}
+
+
 def submit_score(user_id, cache_id, song_title,
                  score, max_combo, perfect, good, miss, grade):
     with _lock:
@@ -136,30 +162,39 @@ def submit_score(user_id, cache_id, song_title,
               perfect, good, miss, grade, time.time()))
         c.commit()
         sid = cur.lastrowid
+        best_score = c.execute(
+            "SELECT MAX(score) FROM scores WHERE cache_id=? AND user_id=?",
+            (cache_id, user_id),
+        ).fetchone()[0]
         better = c.execute("""
-            SELECT COUNT(*) FROM scores
-            WHERE cache_id=? AND score > ?
-        """, (cache_id, score)).fetchone()[0]
+            SELECT COUNT(*) FROM (
+                SELECT user_id, MAX(score) AS best_score
+                FROM scores WHERE cache_id=? GROUP BY user_id
+            ) WHERE best_score > ?
+        """, (cache_id, best_score)).fetchone()[0]
         c.close()
-        return {"score_id": sid, "rank": better + 1}
+        return {"score_id": sid, "rank": better + 1, "best_score": best_score}
 
 
 def song_leaderboard(cache_id, limit=50):
     c = _conn()
     rows = c.execute("""
-        SELECT u.nickname, s.score, s.max_combo, s.perfect, s.good,
-               s.miss, s.grade, s.played_at
-        FROM (
-            SELECT user_id, MAX(score) AS max_score
-            FROM scores WHERE cache_id = ?
-            GROUP BY user_id
-        ) best
-        JOIN scores s ON s.user_id = best.user_id
-            AND s.cache_id = ? AND s.score = best.max_score
-        JOIN users u ON u.id = s.user_id
-        ORDER BY s.score DESC
+        WITH ranked AS (
+            SELECT s.*,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY s.user_id
+                       ORDER BY s.score DESC, s.played_at DESC, s.id DESC
+                   ) AS row_num
+            FROM scores s WHERE s.cache_id = ?
+        )
+        SELECT u.nickname, ranked.score, ranked.max_combo, ranked.perfect,
+               ranked.good, ranked.miss, ranked.grade, ranked.played_at
+        FROM ranked
+        JOIN users u ON u.id = ranked.user_id
+        WHERE ranked.row_num = 1
+        ORDER BY ranked.score DESC
         LIMIT ?
-    """, (cache_id, cache_id, limit)).fetchall()
+    """, (cache_id, limit)).fetchall()
     c.close()
     return [
         {"rank": i + 1, "nickname": r[0], "score": r[1], "max_combo": r[2],

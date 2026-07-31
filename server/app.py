@@ -26,11 +26,25 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 @app.middleware("http")
 async def no_cache(request, call_next):
-    """开发期禁止浏览器缓存页面/资源，避免改完前端后还在看旧版。"""
+    """页面/API 保持实时；大体积静态素材与歌曲允许浏览器长期复用。"""
     resp = await call_next(request)
-    resp.headers["Cache-Control"] = "no-store, must-revalidate"
-    resp.headers["Pragma"] = "no-cache"
-    resp.headers["Expires"] = "0"
+    path = request.url.path.lower()
+    if path.startswith("/assets/"):
+        resp.headers["Cache-Control"] = "public, max-age=2592000"
+        if "Pragma" in resp.headers:
+            del resp.headers["Pragma"]
+        if "Expires" in resp.headers:
+            del resp.headers["Expires"]
+    elif path.startswith("/api/song/") and path.endswith(("/audio", "/midi")):
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        if "Pragma" in resp.headers:
+            del resp.headers["Pragma"]
+        if "Expires" in resp.headers:
+            del resp.headers["Expires"]
+    else:
+        resp.headers["Cache-Control"] = "no-store, must-revalidate"
+        resp.headers["Pragma"] = "no-cache"
+        resp.headers["Expires"] = "0"
     return resp
 
 JOBS: dict[str, dict] = {}  # job_id -> {stage, progress, msg, done, error, cache_id}
@@ -89,7 +103,7 @@ def is_official(cache_id: str) -> bool:
     meta_path = CACHE / cache_id / "meta.json"
     if not meta_path.exists():
         return False
-    return json.loads(meta_path.read_text()).get("official", False)
+    return json.loads(meta_path.read_text()).get("official", True)
 
 
 @app.get("/api/song/{cache_id}/chart")
@@ -197,6 +211,11 @@ def reprocess(payload: dict = Body(default={})):
 
 
 # ─── 用户 ───────────────────────────────────────────
+
+@app.get("/api/guest")
+def guest():
+    """免登录模式使用统一显示名“小唢呐”的稳定排行榜身份。"""
+    return db.ensure_guest_user()
 
 @app.post("/api/signup")
 def signup(payload: dict = Body(...)):

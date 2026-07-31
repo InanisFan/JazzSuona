@@ -143,12 +143,17 @@ html,body{width:100%;height:100%;min-height:100dvh;overflow:hidden;background:va
 .tune-help-pop{position:fixed;z-index:100;width:min(270px,calc(100vw - 24px));padding:10px 12px;border-radius:10px;background:rgba(43,29,22,.96);box-shadow:0 5px 16px rgba(43,29,22,.28);color:#fff;font-size:12px;font-weight:500;line-height:1.55;text-align:left;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .16s,transform .16s,visibility .16s}
 .tune-help-pop.show{opacity:1;visibility:visible;transform:translateY(0)}
 .tune-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.tune-actions .btn{padding:10px 15px;font-size:13px}.tune-status{font-size:12px;opacity:.7;margin-top:8px;min-height:18px}
-.wrench-btn{position:absolute;top:calc(var(--sat) + 14px);right:14px;width:44px;height:44px;border-radius:50%;
+.wrench-btn,.sound-btn{position:absolute;top:calc(var(--sat) + 14px);width:44px;height:44px;border-radius:50%;
   border:none;background:linear-gradient(180deg,#e0533c,var(--red));color:#fff;font-size:20px;z-index:20;cursor:pointer;
   box-shadow:0 3px 0 var(--red-deep),0 6px 14px rgba(192,57,43,.35);display:flex;align-items:center;justify-content:center}
-.wrench-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red-deep)}
+.wrench-btn{right:14px}.sound-btn{right:68px;background:linear-gradient(180deg,#f5c542,#d99b18);color:var(--ink);box-shadow:0 3px 0 #9f6810,0 6px 14px rgba(103,69,15,.28)}
+.wrench-btn:active,.sound-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--red-deep)}
 .wrench-btn:disabled{background:#aaa39a;color:#6f6962;border-color:#88817a;box-shadow:2px 3px 0 #615b55;opacity:.72;cursor:not-allowed;filter:grayscale(1);transform:none}
 .wrench-btn:disabled:hover,.wrench-btn:disabled:active{transform:none;box-shadow:2px 3px 0 #615b55}
+.sound-layer{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(var(--sat) + 66px) 14px 14px;background:rgba(43,29,22,.18);opacity:0;pointer-events:none;transition:opacity var(--ease-base)}
+.sound-layer.show{opacity:1;pointer-events:auto}.sound-panel{width:min(330px,calc(100vw - 28px));padding:18px 18px 16px;border:3px solid var(--ink);border-radius:20px;background:linear-gradient(145deg,#fffdf6,#f7ecd0);box-shadow:5px 6px 0 var(--ink),0 16px 30px rgba(43,29,22,.24);transform:rotate(-.5deg)}
+.sound-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.sound-head h2{display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:2px;color:var(--red-deep)}.sound-close{width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;background:var(--paper-card);color:var(--ink);cursor:pointer}.sound-row{margin:14px 0}.sound-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:14px;font-weight:900}.sound-label output{min-width:48px;padding:2px 7px;border:2px solid var(--ink);border-radius:999px;background:var(--gold);text-align:center;font-variant-numeric:tabular-nums}.sound-row input{width:100%;height:22px;accent-color:var(--red);cursor:pointer}.sound-hint{padding-top:10px;border-top:2px dashed rgba(43,29,22,.25);font-size:11px;font-weight:700;line-height:1.5;opacity:.65}
+@media (orientation:landscape) and (max-height:560px){.wrench-btn,.sound-btn{top:calc(var(--sat) + 7px);width:38px;height:38px}.wrench-btn{right:10px}.sound-btn{right:57px}.sound-layer{padding-top:calc(var(--sat) + 51px)}.sound-panel{padding:12px 15px}.sound-row{margin:9px 0}.sound-head{margin-bottom:7px}.sound-hint{padding-top:7px}}
 #screen-tune{background:url("assets/paper-festival-v1.png") center/cover no-repeat,var(--paper)}
 .tune-head{display:flex;align-items:center;gap:12px;padding:calc(var(--sat) + 14px) 16px 12px}
 .tune-head h2{font-size:20px;color:var(--red);letter-spacing:2px;text-shadow:1px 1px 0 var(--gold-soft)}
@@ -331,7 +336,7 @@ html,body{width:100%;height:100%;min-height:100dvh;overflow:hidden;background:va
 
 #screen-login{background:linear-gradient(90deg,rgba(20,11,7,.38),rgba(20,11,7,.18)),url("assets/login-stage-v1.png") center/cover no-repeat,#201108}.login-title-area h1{font-size:clamp(38px,5vw,68px);letter-spacing:2px;text-shadow:4px 4px 0 #2b1d16,0 0 25px rgba(245,197,66,.25)}.login-title-area p{font-weight:800;letter-spacing:3px}.login-wrap{padding:24px;border:2px solid rgba(245,197,66,.58);border-radius:22px;background:rgba(24,13,8,.68);box-shadow:var(--shadow-pop);backdrop-filter:blur(3px)}.login-tabs button{font-weight:900}.login-field input{border-width:2px;border-radius:12px}.login-btn{border:2px solid rgba(255,249,218,.5);border-radius:14px;box-shadow:3px 4px 0 var(--ink)}
 
-#screen-select,#screen-tune,#screen-leaderboard{background:url("assets/paper-festival-v1.png") center/cover no-repeat,var(--paper)}.sel-head{padding:calc(var(--sat) + 23px) var(--page-pad) 10px}.sel-head h1,.tune-head h2,.lb-head h2{font-size:var(--title-size);color:var(--ink);letter-spacing:1px;text-shadow:3px 3px 0 var(--gold-soft)}.sel-head p{font-weight:700;opacity:.7}.top-bar{padding:0 var(--page-pad)}.top-bar .btn{min-height:34px;padding:5px 11px;font-size:12px}.wrench-btn{width:46px;height:46px;border:2px solid var(--line);border-radius:14px;background:var(--gold);color:var(--ink);box-shadow:3px 4px 0 var(--ink);transform:rotate(3deg);transition:transform var(--ease-fast)}.wrench-btn:hover{transform:rotate(-3deg) translateY(-1px)}
+#screen-select,#screen-tune,#screen-leaderboard{background:url("assets/paper-festival-v1.png") center/cover no-repeat,var(--paper)}.sel-head{padding:calc(var(--sat) + 23px) var(--page-pad) 10px}.sel-head h1,.tune-head h2,.lb-head h2{font-size:var(--title-size);color:var(--ink);letter-spacing:1px;text-shadow:3px 3px 0 var(--gold-soft)}.sel-head p{font-weight:700;opacity:.7}.top-bar{padding:0 var(--page-pad)}.top-bar .btn{min-height:34px;padding:5px 11px;font-size:12px}.wrench-btn,.sound-btn{width:46px;height:46px;border:2px solid var(--line);border-radius:14px;background:var(--gold);color:var(--ink);box-shadow:3px 4px 0 var(--ink);transition:transform var(--ease-fast),box-shadow var(--ease-fast),background var(--ease-fast)}.wrench-btn{transform:rotate(3deg)}.sound-btn{right:68px;transform:rotate(-2deg)}.wrench-btn:hover{transform:rotate(-3deg) translateY(-1px)}.sound-btn:hover{background:#ffd76a;transform:rotate(2deg) translateY(-1px)}.wrench-btn:active,.sound-btn:active{transform:translate(2px,3px) rotate(0);box-shadow:1px 1px 0 var(--ink)}@media (orientation:landscape) and (max-height:560px){.wrench-btn,.sound-btn{top:calc(var(--sat) + 8px);width:36px;height:36px;border-radius:11px;box-shadow:2px 3px 0 var(--ink)}.wrench-btn{right:10px}.sound-btn{right:54px}.wrench-btn .ui-icon,.sound-btn .ui-icon{width:19px;height:19px}}
 .song-card{border:2px solid var(--line);border-radius:var(--radius-m);box-shadow:3px 4px 0 rgba(43,29,22,.62),0 9px 16px rgba(43,29,22,.1);background:rgba(255,253,246,.91)}.song-card:nth-child(even){transform:rotate(-.25deg)}.song-card:nth-child(3n){transform:rotate(.2deg)}.song-card:hover{transform:translateY(-2px) rotate(0deg);box-shadow:4px 6px 0 rgba(43,29,22,.66),0 12px 18px rgba(43,29,22,.13)}.song-cover{border:2px solid var(--line);border-radius:12px}.song-badge{border:1px solid rgba(43,29,22,.25);font-weight:900}.song-card .del{border:2px solid rgba(43,29,22,.65);box-shadow:1px 2px 0 rgba(43,29,22,.45)}.import-bar{padding:12px var(--page-pad) calc(var(--sab) + 16px);background:linear-gradient(180deg,transparent,rgba(253,246,227,.96) 42%)}
 
 .tune-head{padding:calc(var(--sat) + 14px) var(--page-pad) 11px}.tune-scroll{padding:7px var(--page-pad) calc(var(--sab) + 12px)}.tune-panel{border:2px solid var(--line);border-radius:var(--radius-m);box-shadow:var(--shadow-card);background:rgba(255,253,246,.84)}.tune-panel p{font-weight:700}.tune-field input{border:2px solid rgba(43,29,22,.28);border-radius:10px}.tune-field input:focus{border-color:var(--red);outline:3px solid rgba(224,83,60,.15)}.help-tip{width:18px;height:18px;background:var(--ink);border:1px solid var(--gold);font-size:12px}.tune-last-change{border-left-width:4px;border-top:1px dashed rgba(122,90,18,.32);border-bottom:1px dashed rgba(122,90,18,.32);background:rgba(245,197,66,.17)}.tune-foot{padding:11px var(--page-pad) calc(var(--sab) + 14px);background:linear-gradient(180deg,transparent,rgba(253,246,227,.95) 40%)}
@@ -344,7 +349,7 @@ html,body{width:100%;height:100%;min-height:100dvh;overflow:hidden;background:va
 
 .lb-head{background:rgba(253,246,227,.9);border-bottom:2px solid rgba(43,29,22,.38)}.lb-head .btn-back{border:2px solid var(--line);background:var(--gold);box-shadow:2px 3px 0 rgba(43,29,22,.5)}.lb-tabs button{border:2px solid var(--line);font-weight:900}.lb-tabs button.active{background:var(--red);border-color:var(--line);box-shadow:inset 0 -3px rgba(43,29,22,.22)}.lb-song-select select{border:2px solid var(--line)}.lb-row{border:2px solid rgba(43,29,22,.55);box-shadow:2px 3px 0 rgba(43,29,22,.35);background:rgba(255,253,246,.9)}.lb-rank{border:2px solid rgba(43,29,22,.38)}
 
-.loader-suona{color:var(--red)}.loader-suona .ui-icon{width:1em;height:1em;stroke-width:2.6}.wrench-btn .ui-icon{width:24px;height:24px}.song-card .del .ui-icon{width:15px;height:15px}.lb-head h2 .ui-icon{color:var(--gold-deep);width:1em;height:1em;margin-right:3px}
+.loader-suona{color:var(--red)}.loader-suona .ui-icon{width:1em;height:1em;stroke-width:2.6}.wrench-btn .ui-icon,.sound-btn .ui-icon{width:24px;height:24px}.song-card .del .ui-icon{width:15px;height:15px}.lb-head h2 .ui-icon{color:var(--gold-deep);width:1em;height:1em;margin-right:3px}
 .mascot-img{display:block;position:absolute;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(3px 5px 0 rgba(43,29,22,.28));z-index:2}
 .login-mascot{left:clamp(22px,7vw,100px);bottom:clamp(8px,2vh,24px);width:clamp(150px,19vw,260px);max-height:42vh}.login-title-area{z-index:3}
 .select-mascot{left:calc(50% + 154px);top:calc(var(--sat) + 7px);width:96px;height:116px;z-index:1}.sel-head,.top-bar{position:relative;z-index:2}
@@ -376,11 +381,13 @@ html,body{width:100%;height:100%;min-height:100dvh;overflow:hidden;background:va
   <symbol id="i-pause" viewBox="0 0 48 48"><path d="M14 11h7v26h-7zM27 11h7v26h-7z"/></symbol>
   <symbol id="i-play" viewBox="0 0 48 48"><path d="m17 11 20 13-20 13z"/></symbol>
   <symbol id="i-logout" viewBox="0 0 48 48"><path d="M23 9H11v30h12M26 16l8 8-8 8M34 24H17"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 48 48"><path d="M8 20h8l10-8v24l-10-8H8zM32 18c3 2 4 4 4 6s-1 4-4 6M37 12c5 3 7 7 7 12s-2 9-7 12"/></symbol>
 </svg>
 
 <!-- ============ 选歌 ============ -->
 <div id="screen-select" class="screen active">
-  <button id="btn-tune-open" class="wrench-btn" title="谱面调参暂未开放" aria-label="谱面调参暂未开放" disabled><svg class="ui-icon"><use href="#i-tune"/></svg></button>
+  <button id="btn-sound-open" class="sound-btn" title="声音设置" aria-label="打开声音设置"><svg class="ui-icon"><use href="#i-volume"/></svg></button>
+  <button id="btn-tune-open" class="wrench-btn" title="谱面调参" aria-label="打开谱面调参"><svg class="ui-icon"><use href="#i-tune"/></svg></button>
   <div class="select-scroll">
     <img class="mascot-img select-mascot" data-mascot-static="idle" src="assets/mascot/animations/idle.webp" alt="黑礼帽海星吹奏家">
     <div class="sel-head">
@@ -399,6 +406,15 @@ html,body{width:100%;height:100%;min-height:100dvh;overflow:hidden;background:va
     <button class="btn" id="btn-import"><svg class="ui-icon"><use href="#i-suona"/></svg>导入本地歌曲</button>
     <input type="file" id="file-input" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac">
   </div>
+</div>
+
+<div id="sound-layer" class="sound-layer" aria-hidden="true">
+  <section class="sound-panel" role="dialog" aria-modal="true" aria-labelledby="sound-title">
+    <div class="sound-head"><h2 id="sound-title"><svg class="ui-icon"><use href="#i-volume"/></svg>声音设置</h2><button id="btn-sound-close" class="sound-close" aria-label="关闭声音设置"><svg class="ui-icon"><use href="#i-close"/></svg></button></div>
+    <div class="sound-row"><label class="sound-label" for="volume-music">背景音乐 <output id="volume-music-value">55%</output></label><input id="volume-music" type="range" min="0" max="100" step="1" value="55"></div>
+    <div class="sound-row"><label class="sound-label" for="volume-suona">唢呐声音 <output id="volume-suona-value">65%</output></label><input id="volume-suona" type="range" min="0" max="100" step="1" value="65"></div>
+    <p class="sound-hint">每首歌会先统一最高音量，再应用你的背景音乐设置。</p>
+  </section>
 </div>
 
 <!-- ============ 调参 ============ -->
@@ -597,21 +613,48 @@ function showScreen(name){
   screens[name].classList.add("active");
 }
 
+const AUDIO_SETTINGS_KEY="suona_audio_settings_v1";
+const AUDIO_DEFAULTS={music:55,suona:65};
+const MUSIC_OUTPUT_GAIN=0.64;
+const SUONA_OUTPUT_GAIN=2.77;
+let audioSettings=loadAudioSettings();
+function clampPercent(value,fallback){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):fallback}
+function loadAudioSettings(){
+  try{const saved=JSON.parse(localStorage.getItem(AUDIO_SETTINGS_KEY)||"{}");return {music:clampPercent(saved.music,AUDIO_DEFAULTS.music),suona:clampPercent(saved.suona,AUDIO_DEFAULTS.suona)}}catch(e){return {...AUDIO_DEFAULTS}}
+}
+function applyAudioSettings(){
+  if(G.audio){
+    const normalized=Number(G.chart?.playbackGain)||1;
+    G.audio.volume=Math.max(0,Math.min(1,MUSIC_OUTPUT_GAIN*(audioSettings.music/100)*normalized));
+  }
+  if(suonaMasterNode && AC){suonaMasterNode.gain.setTargetAtTime(SUONA_OUTPUT_GAIN*(audioSettings.suona/100),AC.currentTime,.025)}
+  for(const kind of ["music","suona"]){
+    const input=$("#volume-"+kind), output=$("#volume-"+kind+"-value");
+    if(input) input.value=audioSettings[kind];
+    if(output) output.textContent=audioSettings[kind]+"%";
+  }
+}
+function saveAudioSetting(kind,value){audioSettings[kind]=clampPercent(value,AUDIO_DEFAULTS[kind]);localStorage.setItem(AUDIO_SETTINGS_KEY,JSON.stringify(audioSettings));applyAudioSettings()}
+function setSoundPanel(open){const layer=$("#sound-layer");layer.classList.toggle("show",open);layer.setAttribute("aria-hidden",String(!open))}
+$("#btn-sound-open").addEventListener("click",()=>{applyAudioSettings();setSoundPanel(true)});
+$("#btn-sound-close").addEventListener("click",()=>setSoundPanel(false));
+$("#sound-layer").addEventListener("click",e=>{if(e.target===$("#sound-layer"))setSoundPanel(false)});
+for(const kind of ["music","suona"]){$("#volume-"+kind).addEventListener("input",e=>saveAudioSetting(kind,e.target.value))}
+
 const MASCOT_DIR="assets/mascot/animations/";
 const MASCOT_STATES=new Set(["idle","prepare","blow","perfect","good","miss","pause","result-win","result-lose"]);
-let mascotNonce=0, mascotReactionTimer=0, mascotReactionUntil=0;
+let mascotReactionTimer=0, mascotReactionUntil=0, mascotReadyPromise=null;
 function setMascotImage(img,state,restart=false){
   if(!img || !MASCOT_STATES.has(state)) return;
-  if(!restart && img.dataset.state===state) return;
+  if(img.dataset.state===state) return;
   img.dataset.state=state;
-  const suffix=restart?`?r=${++mascotNonce}`:"";
   img.onerror=()=>{
     if(img.src.includes(".webp")){
       img.onerror=null;
-      img.src=`${MASCOT_DIR}${state}.gif${suffix}`;
+      img.src=`${MASCOT_DIR}${state}.gif`;
     }
   };
-  img.src=`${MASCOT_DIR}${state}.webp${suffix}`;
+  img.src=`${MASCOT_DIR}${state}.webp`;
 }
 function restorePlayMascot(){
   clearTimeout(mascotReactionTimer);
@@ -630,16 +673,24 @@ function setPlayMascotReaction(state,holdMs){
   mascotReactionTimer=setTimeout(restorePlayMascot,holdMs);
 }
 function preloadMascots(){
-  for(const state of MASCOT_STATES){
+  if(mascotReadyPromise) return mascotReadyPromise;
+  mascotReadyPromise=Promise.all([...MASCOT_STATES].map(state=>new Promise(resolve=>{
     const image=new Image();
+    image.decoding="async";
+    image.onload=async()=>{
+      try{ await image.decode(); }catch(e){}
+      resolve();
+    };
+    image.onerror=resolve;
     image.src=`${MASCOT_DIR}${state}.webp`;
-  }
+  })));
   document.querySelectorAll("[data-mascot-static]").forEach(img=>{
     img.onerror=()=>{
       img.onerror=null;
       img.src=`${MASCOT_DIR}${img.dataset.mascotStatic}.gif`;
     };
   });
+  return mascotReadyPromise;
 }
 preloadMascots();
 
@@ -647,10 +698,28 @@ preloadMascots();
  *  免登录访客
  * ================================================================ */
 const USER = { id: null, username: "小唢呐", nickname: "小唢呐" };
+let guestReadyPromise=null;
+function ensureGuestIdentity(){
+  if(USER.id) return Promise.resolve(USER);
+  if(!_apiBase) return Promise.resolve(null);
+  if(!guestReadyPromise){
+    guestReadyPromise=fetch(_apiBase+"/api/guest")
+      .then(res=>{ if(!res.ok) throw new Error("访客身份创建失败"); return res.json(); })
+      .then(data=>{
+        USER.id=data.user_id;
+        USER.username="小唢呐";
+        USER.nickname="小唢呐";
+        return USER;
+      })
+      .catch(()=>{ guestReadyPromise=null; return null; });
+  }
+  return guestReadyPromise;
+}
 function enterGuestMode(){
   $("#user-display").textContent = "👤 小唢呐";
   showScreen("select");
   refreshSongs();
+  ensureGuestIdentity();
 }
 
 /* ---------------- 选歌 ---------------- */
@@ -764,6 +833,7 @@ async function reprocessWithTuning(){
 $("#btn-tune-save").addEventListener("click",()=>saveTuning().catch(e=>$("#tune-status").textContent="保存失败："+e.message));
 $("#btn-tune-reprocess").addEventListener("click",()=>reprocessWithTuning().catch(e=>$("#tune-status").textContent="重生成失败："+e.message));
 $("#tune-accompMinAmp").addEventListener("input",e=>{ const lab=$("#tune-accompMinAmp-val"); if(lab) lab.textContent=Number(e.target.value).toFixed(2); });
+$("#btn-tune-open").addEventListener("click",()=>{ loadTuning(); showScreen("tune"); });
 $("#btn-tune-back").addEventListener("click",()=>{ showScreen("select"); refreshSongs(); });
 
 $("#song-list").addEventListener("click", async e=>{
@@ -915,8 +985,8 @@ const G = {
 };
 let playSession = 0;
 
-let AC=null, synth=null, suonaBus=null;
-const SUONA_MASTER_GAIN = 1.8;
+let AC=null, synth=null, suonaBus=null, suonaMasterNode=null;
+applyAudioSettings();
 function initAudioCtx(){
   if(!AC){
     AC = new (window.AudioContext||window.webkitAudioContext)();
@@ -924,9 +994,9 @@ function initAudioCtx(){
     comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 12;
     comp.attack.value = 0.003; comp.release.value = 0.14;
     const master = AC.createGain();
-    master.gain.value = SUONA_MASTER_GAIN;
+    master.gain.value = SUONA_OUTPUT_GAIN*(audioSettings.suona/100);
     comp.connect(master); master.connect(AC.destination);
-    suonaBus = comp;
+    suonaBus = comp; suonaMasterNode = master;
   }
   if(AC.state==="suspended") AC.resume();
 }
@@ -1032,19 +1102,22 @@ async function startGame(cacheId){
   showScreen("loading");
   setStage("done",0.5,"加载谱面与原曲…");
   try{
+    const mascotLoad=preloadMascots();
     const chart = await (await fetch(`${_apiBase}/api/song/${cacheId}/chart`)).json();
     const audio = new Audio(`${_apiBase}/api/song/${cacheId}/audio`);
     audio.preload = "auto";
-    audio.volume = 0.35;
     await new Promise((res,rej)=>{
       audio.addEventListener("canplaythrough",res,{once:true});
       audio.addEventListener("error",()=>rej(new Error("音频加载失败")),{once:true});
       audio.load();
       setTimeout(res, 8000);
     });
+    setStage("done",0.82,"解码角色动作…");
+    await mascotLoad;
     // 用户已退出或切到另一首歌时，丢弃这次异步加载的音频实例。
     if(session !== playSession){ audio.pause(); audio.src=""; return; }
     G.chart = chart; G.audio = audio; G.cacheId = cacheId; G.title = chart.title;
+    applyAudioSettings();
     G.skipTarget = chart.notes.length
       ? Math.max(0, chart.notes[0].time - SCROLL_TIME) : 0;
     G.skipped = false; G.skipBtnShown = false; G.blankSkipTarget = 0; G.blankSkipShown = false;
@@ -1404,7 +1477,7 @@ function endGame(){
   $("#result-rank-msg").textContent = "";
   showScreen("result");
   // 自动提交分数
-  if(USER.id && G.chart && G.chart.official){
+  if(G.chart && G.chart.official){
     submitResult();
   }
 }
@@ -1423,6 +1496,8 @@ async function submitResult(){
   const acc = (G.perfect + G.good*0.6) / total;
   const grade = acc>=0.95?"SS":acc>=0.88?"S":acc>=0.75?"A":acc>=0.6?"B":acc>=0.4?"C":"D";
   try{
+    await ensureGuestIdentity();
+    if(!USER.id) throw new Error("暂时无法连接排行榜");
     const res = await fetch(_apiBase+"/api/score",{
       method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
@@ -1431,13 +1506,14 @@ async function submitResult(){
         perfect: G.perfect, good: G.good, miss: G.miss, grade: grade
       })
     });
-    if(res.ok){
-      const data = await res.json();
-      const lb = await fetch(_apiBase+"/api/leaderboard/"+G.cacheId).then(r=>r.json());
-      $("#result-rank-msg").textContent = `🏅 排名: #${data.rank} / ${lb.length} 人`;
-      renderMiniLB(lb);
-    }
-  }catch(e){}
+    if(!res.ok) throw new Error((await res.json()).error||"成绩提交失败");
+    const data = await res.json();
+    const lb = await fetch(_apiBase+"/api/leaderboard/"+G.cacheId).then(r=>r.json());
+    $("#result-rank-msg").textContent = `🏅 排名: #${data.rank} / ${lb.length} 人`;
+    renderMiniLB(lb);
+  }catch(e){
+    $("#result-rank-msg").textContent = "成绩暂未同步，请稍后再试";
+  }
 }
 
 function renderMiniLB(lb){

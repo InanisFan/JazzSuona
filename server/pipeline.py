@@ -16,6 +16,7 @@ from pathlib import Path
 
 import librosa
 import numpy as np
+import soundfile as sf
 
 CACHE_DIR = Path(__file__).resolve().parent.parent / "cache"
 CACHE_DIR.mkdir(exist_ok=True)
@@ -27,6 +28,7 @@ HOP_LENGTH = 256  # ~11.6ms 分辨率
 FMIN = librosa.note_to_hz("C3")   # 人声/唢呐音域下限（限制在人声段，抑制八度误判）
 FMAX = librosa.note_to_hz("C6")
 N_BINS = 48  # CQT 频段数 (≈4 八度)
+PLAYBACK_TARGET_PEAK = 0.80  # 逐曲统一到同一解码峰值，给浏览器混音留出余量
 
 MIN_NOTE_DUR = 0.09        # 最短音符 90ms
 HOLD_THRESHOLD = 0.70      # >= 该时长为 hold（横条），否则 tap（圆点）；接近长号冠军的点/短条混合
@@ -45,6 +47,35 @@ DEFAULT_TUNING = {
     "blockGap": 0.055,                       # 拆分短块之间的间隔
     "contourAmpScale": 0.82,                 # 曲线幅度保留比例
 }
+
+
+def analyze_playback_level(audio_path: str) -> dict:
+    """分块读取原曲，计算播放峰值及校准增益，不把整首歌载入内存。"""
+    peak = 0.0
+    with sf.SoundFile(audio_path) as audio:
+        for block in audio.blocks(blocksize=262144, dtype="float32", always_2d=True):
+            if block.size:
+                peak = max(peak, float(np.max(np.abs(block))))
+    safe_peak = max(peak, 1e-4)
+    gain = float(np.clip(PLAYBACK_TARGET_PEAK / safe_peak, 0.25, 1.25))
+    return {"audioPeak": round(peak, 5), "playbackGain": round(gain, 5)}
+
+
+def ensure_playback_level(cdir: Path, chart: dict, audio_path: str | None = None) -> dict:
+    """为已有缓存补齐音量数据，并同步 chart/meta；已有数据不会重复分析。"""
+    if "playbackGain" in chart and "audioPeak" in chart:
+        return chart
+    song = Path(audio_path) if audio_path else next(cdir.glob("song.*"), None)
+    if not song or not song.exists():
+        return chart
+    chart.update(analyze_playback_level(str(song)))
+    (cdir / "chart.json").write_text(json.dumps(chart, ensure_ascii=False))
+    meta_file = cdir / "meta.json"
+    if meta_file.exists():
+        meta = json.loads(meta_file.read_text())
+        meta.update({k: chart[k] for k in ("audioPeak", "playbackGain")})
+        meta_file.write_text(json.dumps(meta, ensure_ascii=False))
+    return chart
 
 
 def get_tuning():
@@ -804,9 +835,11 @@ def process(audio_path: str, title: str, progress_cb=None) -> dict:
     cdir = CACHE_DIR / cid
     chart_file = cdir / "chart.json"
     if chart_file.exists():
+        chart = json.loads(chart_file.read_text())
+        ensure_playback_level(cdir, chart, audio_path)
         if progress_cb:
             progress_cb("done", 1.0, "命中缓存")
-        return {"cache_id": cid, "chart": json.loads(chart_file.read_text())}
+        return {"cache_id": cid, "chart": chart}
 
     cdir.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as workdir:
@@ -827,6 +860,7 @@ def process(audio_path: str, title: str, progress_cb=None) -> dict:
         duration = librosa.get_duration(y=y, sr=sr)
         export_midi(notes, tempo, str(cdir / "melody.mid"))
         chart = build_chart(notes, tempo, duration, title)
+        chart.update(analyze_playback_level(audio_path))
         chart_file.write_text(json.dumps(chart, ensure_ascii=False))
         # 5. 缓存原曲供播放（源文件已在缓存目录内时跳过拷贝，避免 SameFileError）
         ext = Path(audio_path).suffix or ".audio"
@@ -835,7 +869,8 @@ def process(audio_path: str, title: str, progress_cb=None) -> dict:
             shutil.copy(audio_path, dest_song)
         (cdir / "meta.json").write_text(json.dumps(
             {"title": title, "ext": ext, "bpm": chart["bpm"],
-             "duration": chart["duration"], "noteCount": chart["noteCount"]},
+             "duration": chart["duration"], "noteCount": chart["noteCount"],
+             "audioPeak": chart["audioPeak"], "playbackGain": chart["playbackGain"]},
             ensure_ascii=False))
     if progress_cb:
         progress_cb("done", 1.0, "谱面生成完成")
